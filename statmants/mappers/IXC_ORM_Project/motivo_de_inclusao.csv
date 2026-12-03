@@ -1,0 +1,9 @@
+cliente_contrato_motivo_inclusao.motivo,cliente_contrato_motivo_inclusao.id,cliente_contrato_motivo_inclusao.ativo
+Instalação,1,SIM
+Upgrade,2,SIM
+Downgrade,3,SIM
+Mudança de Endereço,4,SIM
+Mudança de Tecnologia,5,SIM
+Mudança de Titularidade,6,SIM
+Negociação,7,SIM
+Reativação,8,SIM

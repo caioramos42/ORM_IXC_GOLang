@@ -1,0 +1,2814 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Cadê o Flávio?</title>
+<meta name="description" content="Ajude o Flávio a atravessar a Ponte da Amizade, passar pelo posto da PF e embarcar no avião sem ser pego. Jogo de meme, grátis, no celular ou no PC." />
+<link rel="canonical" href="https://cadeflavio.run/" />
+<!-- prévia do link no X/Twitter, WhatsApp, Instagram, Telegram etc. -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Cadê o Flávio?" />
+<meta property="og:locale" content="pt_BR" />
+<meta property="og:url" content="https://cadeflavio.run/" />
+<meta property="og:title" content="Cadê o Flávio?" />
+<meta property="og:description" content="Ajude o Flávio a atravessar a Ponte da Amizade, passar pela PF e embarcar no avião sem ser pego. Jogo de meme, grátis, no celular ou no PC." />
+<meta property="og:image" content="https://cadeflavio.run/assets/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Flávio correndo pela Ponte da Amizade à noite, perseguido pela PRF, por manifestantes e pelo Fantasma do Comunismo." />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Cadê o Flávio?" />
+<meta name="twitter:description" content="Ajude o Flávio a atravessar a Ponte da Amizade, passar pela PF e embarcar no avião sem ser pego. Jogo de meme, grátis." />
+<meta name="twitter:image" content="https://cadeflavio.run/assets/og.png" />
+<meta name="theme-color" content="#050507" />
+<!-- instalado na Tela de Início (Android e iPhone), o jogo abre em tela cheia, sem a barra do navegador -->
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Cadê o Flávio" />
+<link rel="apple-touch-icon" href="assets/icon-180.png" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='%23fbc02d'/></svg>" />
+<style>
+  :root {
+    --blood: #c62828;
+    --gold: #fbc02d;
+    --ink: #e8e6e3;
+    --faint: #8a8784;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+
+  body {
+    background: #050507;
+    color: var(--ink);
+    font-family: "Courier New", ui-monospace, Menlo, monospace;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+  }
+
+  #stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* o "palco" mantém 16:9 e tudo que é HUD fica dentro dele */
+  #frame {
+    position: relative;
+    width: min(100vw, calc(100vh * 16 / 9));
+    width: min(100vw, calc(100dvh * 16 / 9));
+    aspect-ratio: 16 / 9;
+    box-shadow: 0 0 90px rgba(0, 0, 0, 0.8);
+    overflow: hidden;
+  }
+  canvas { width: 100%; height: 100%; display: block; background: #08202c; }
+
+  /* --- HUD --- */
+  #hud {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    pointer-events: none;
+    padding: 2.2% 2.4%;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: clamp(10px, 1.4vw, 13px);
+    letter-spacing: 0.12em;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+    transition: opacity .4s;
+  }
+  #hud.off { opacity: 0; }
+  #hearts { display: flex; gap: 4px; }
+  #hearts svg { width: clamp(15px, 2.2vw, 22px); height: auto; filter: drop-shadow(0 0 6px rgba(198,40,40,.7)); transition: transform .2s; }
+  #hearts svg.off { filter: none; opacity: .22; transform: scale(.82); }
+
+  #progress-wrap { flex: 1; max-width: 360px; margin-top: 4px; }
+  #progress-label { font-size: .75em; color: var(--faint); letter-spacing: 0.3em; margin-bottom: 7px; text-align: center; text-transform: uppercase; }
+  #progress { position: relative; height: 6px; background: rgba(255,255,255,0.12); border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+  #progress-fill { height: 100%; width: 0%; border-radius: 4px; background: linear-gradient(to right, var(--gold), #ff7043 70%, var(--blood)); }
+  #prog-dot { position: absolute; top: 50%; left: 0%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--gold); border: 2px solid #1b1b1b; box-shadow: 0 0 10px rgba(251,192,45,.9); }
+  .tick { position: absolute; top: -3px; width: 2px; height: 12px; background: rgba(255,255,255,.5); }
+  #ticklabels { position: relative; height: 14px; margin-top: 6px; font-size: .68em; color: var(--faint); letter-spacing: .15em; }
+  #ticklabels span { position: absolute; transform: translateX(-50%); }
+
+  #gate-hint {
+    font-size: .8em;
+    letter-spacing: 0.22em;
+    padding: 5px 9px;
+    border: 1px solid currentColor;
+    background: rgba(0,0,0,.4);
+    opacity: 0;
+    transition: opacity .3s;
+    white-space: nowrap;
+  }
+  #gate-hint.on { opacity: 1; }
+  #gate-hint.closed { color: #ff5252; }
+  #gate-hint.open { color: #69f0ae; }
+  #toast {
+    position: absolute; left: 50%; top: 17%; transform: translateX(-50%); z-index: 3;
+    padding: 6px 14px; font-size: clamp(10px, 1.5vw, 14px); letter-spacing: .16em; white-space: nowrap;
+    color: #ff8a80; border: 1px solid #ff5252; background: rgba(0,0,0,.6);
+    text-shadow: 0 1px 4px rgba(0,0,0,.9); pointer-events: none; opacity: 0; transition: opacity .3s;
+  }
+  #toast.on { opacity: 1; }
+
+  #flash {
+    position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 35%, rgba(198,40,40,0.65) 100%);
+    opacity: 0; transition: opacity .45s;
+  }
+
+  /* --- telas --- */
+  .overlay {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; gap: 16px; padding: 24px;
+    background: radial-gradient(ellipse at center, rgba(8,8,14,.78), rgba(2,2,4,.94));
+    backdrop-filter: blur(3px);
+    z-index: 5;
+    overflow-y: auto; touch-action: pan-y;
+    justify-content: safe center;   /* se não couber, alinha no topo e rola, em vez de cortar */
+  }
+  .overlay.hidden { display: none; }
+  .overlay h2 { font-size: clamp(24px, 5vw, 46px); font-weight: 400; letter-spacing: 0.06em; text-shadow: 0 0 30px rgba(198,40,40,.35); }
+  .overlay p { max-width: 48ch; line-height: 1.6; color: #a7a4a0; font-size: clamp(12px, 1.7vw, 14px); }
+  .overlay .sub { color: var(--blood); letter-spacing: 0.34em; font-size: 11px; text-transform: uppercase; }
+  .legend { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; font-size: 11px; letter-spacing: .12em; color: var(--faint); }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+
+  button {
+    font-family: inherit; font-size: 13px; letter-spacing: 0.34em; text-transform: uppercase;
+    color: var(--ink); background: rgba(198, 40, 40, 0.10);
+    border: 1px solid rgba(198, 40, 40, 0.5);
+    padding: 14px 38px; cursor: pointer; transition: all .3s ease;
+  }
+  button:hover { background: rgba(198, 40, 40, 0.22); box-shadow: 0 0 30px rgba(198, 40, 40, 0.35); }
+  .keys { font-size: 11px; letter-spacing: 0.2em; color: var(--faint); }
+
+  /* --- diálogo da cabine --- */
+  #dialog {
+    position: absolute; left: 50%; bottom: 4.5%; transform: translateX(-50%);
+    width: min(90%, 780px);
+    background: linear-gradient(to bottom, rgba(10,12,22,.94), rgba(5,6,12,.96));
+    border: 1px solid rgba(251,192,45,.5);
+    box-shadow: 0 10px 50px rgba(0,0,0,.7), inset 0 0 30px rgba(251,192,45,.05);
+    padding: 16px 22px 12px; z-index: 6;
+  }
+  #dialog.hidden { display: none; }
+  #dlg-name { font-size: 11px; letter-spacing: .32em; color: var(--gold); text-transform: uppercase; margin-bottom: 8px; }
+  #dlg-text { font-size: clamp(14px, 2vw, 17px); line-height: 1.55; min-height: 3.1em; }
+  #dlg-choices { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  #dlg-choices button { padding: 11px 20px; letter-spacing: .12em; text-transform: none; font-size: 13px; border-color: rgba(251,192,45,.55); background: rgba(251,192,45,.08); }
+  #dlg-choices button:hover { background: rgba(251,192,45,.2); box-shadow: 0 0 24px rgba(251,192,45,.3); }
+  #dlg-hint { font-size: 10px; letter-spacing: .22em; color: var(--faint); text-align: right; margin-top: 6px; min-height: 14px; }
+
+  /* --- toque --- */
+  #touch { position: absolute; inset: 0; display: none; pointer-events: none; z-index: 4; }   /* dentro do #stage: tela inteira */
+  #touch.off { display: none !important; }
+  /* analógico virtual: base flutuante + "cogumelo" que segue o dedo.
+     a base nasce onde você toca (qualquer lugar da tela); uns 20px de polegar
+     já dão velocidade máxima e daí em diante a base acompanha o dedo, então
+     mudar de direção é imediato. O cogumelo desenha o movimento ampliado. */
+  #joy-zone {
+    position: absolute; inset: 0;   /* tela inteira: toque em qualquer lugar e arraste */
+    pointer-events: auto; touch-action: none;
+    -webkit-user-select: none; user-select: none;
+  }
+  #joy-base {
+    --joy: clamp(92px, min(24vw, 36vh), 168px);
+    position: absolute; left: 0; top: 0;
+    width: var(--joy); height: var(--joy);
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.22);
+    background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.05), rgba(255,255,255,0.02) 60%, transparent 73%);
+    box-shadow: inset 0 0 22px rgba(0,0,0,0.35), 0 4px 14px rgba(0,0,0,0.35);
+    opacity: .42; transition: opacity .15s ease;
+    pointer-events: none; touch-action: none;
+  }
+  #joy-base.active { opacity: .96; }
+  #joy-knob {
+    position: absolute; left: 50%; top: 50%;
+    width: 46%; height: 46%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 1px solid rgba(251,192,45,0.65);
+    background: radial-gradient(circle at 38% 34%, rgba(251,192,45,0.92), rgba(198,40,40,0.78) 78%);
+    box-shadow: 0 3px 12px rgba(0,0,0,0.5), inset 0 2px 6px rgba(255,255,255,0.3);
+    pointer-events: none;
+  }
+  #mute {
+    position: absolute; right: 3%; bottom: 4%; width: 44px; height: 44px; padding: 0;
+    pointer-events: auto; border-radius: 50%; font-size: 18px; letter-spacing: 0;
+    border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.07);
+  }
+  #mute:hover { background: rgba(255,255,255,0.07); box-shadow: none; }
+  #mute:active { background: rgba(255,255,255,0.2); }
+  @media (pointer: coarse) { #touch { display: block; } }
+
+  /* textos que mudam conforme o dispositivo */
+  .touch-only { display: none; }
+  @media (pointer: coarse) { .touch-only { display: inline; } .kb-only { display: none; } }
+
+  /* celular em pé: pede para girar (o jogo fica pausado) */
+  #rotate { position: fixed; z-index: 50; background: #050507; display: none; }
+  #rotate svg { width: 72px; height: 72px; animation: tilt 2.6s ease-in-out infinite; }
+  @keyframes tilt { 0%, 15% { transform: rotate(0deg); } 55%, 100% { transform: rotate(-90deg); } }
+  @media (orientation: portrait) and (pointer: coarse) and (max-width: 700px) { #rotate { display: flex; } }
+
+  /* celular deitado: telas com pouca altura */
+  @media (max-height: 460px) {
+    .overlay { gap: 8px; padding: 12px 20px; }
+    .overlay h2 { font-size: clamp(20px, 4.6vw, 30px); }
+    .overlay p { line-height: 1.4; font-size: 12px; }
+    button { padding: 10px 28px; }
+    #dialog { padding: 12px 16px 8px; }
+    #dlg-choices button { padding: 8px 14px; }
+  }
+
+  /* --- escolha do disfarce --- */
+  #disguise-screen { gap: 10px; padding: 14px 22px; }
+  #disguise-screen h2 { font-size: clamp(18px, 3.2vw, 32px); }
+  #disguise-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(6px, 1.1vw, 14px); justify-content: center; }
+  .disguise {
+    --pv: clamp(46px, min(9vw, 17vh), 150px);
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 6px 8px 7px; text-transform: none; letter-spacing: .04em; font-size: clamp(8px, 1.15vw, 11px);
+    background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.14); border-radius: 4px;
+  }
+  .disguise canvas { width: var(--pv); height: calc(var(--pv) * 220 / 192); background: transparent; }
+  .disguise:focus { outline: none; }   /* a seleção dourada já indica o foco */
+  .disguise:hover { background: rgba(251,192,45,.08); border-color: rgba(251,192,45,.4); box-shadow: none; }
+  .disguise[aria-checked="true"] { background: rgba(251,192,45,.12); border-color: var(--gold); box-shadow: 0 0 26px rgba(251,192,45,.28); }
+  .disguise .dname { color: var(--faint); white-space: nowrap; }
+  .disguise[aria-checked="true"] .dname { color: var(--gold); }
+  #disguise-body { display: flex; flex-direction: column; align-items: stretch; gap: 10px; width: fit-content; min-width: min(100%, 520px); max-width: 100%; }
+  #disguise-bar { display: flex; align-items: center; gap: 18px; text-align: left; }
+  #disguise-info { flex: 1 1 0; width: 0; min-width: 0; min-height: 3em; }
+  #disguise-name { color: var(--gold); letter-spacing: .1em; font-size: clamp(11px, 1.5vw, 14px); margin-bottom: 4px; }
+  #disguise-desc { color: #a7a4a0; font-size: clamp(10px, 1.3vw, 13px); line-height: 1.4; max-width: 52ch; }
+  .btnrow { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  button.ghost { background: transparent; border-color: rgba(255,255,255,.22); color: var(--faint); }
+
+  /* --- dificuldade --- */
+  .level { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+  .level-label { font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--faint); margin-right: 6px; }
+  .level-btn { padding: 9px 18px; font-size: 12px; letter-spacing: .18em; color: var(--faint); background: transparent; border-color: rgba(255,255,255,.22); }
+  .level-btn:hover, .level-btn:focus-visible { color: var(--ink); border-color: rgba(255,255,255,.45); box-shadow: none; outline: none; }
+  .level-btn.on { color: var(--gold); border-color: var(--gold); background: rgba(251,192,45,.08); }
+  @media (max-height: 365px) {
+    .level { gap: 6px; }
+    .level-btn { padding: 6px 12px; font-size: 11px; letter-spacing: .12em; }
+    .legend { display: none; }   /* abre espaço para as linhas de dificuldade e controle */
+    #start-screen .sub { display: none; }
+  }
+  /* celular deitado em tela cheia (366 a 400px): com as linhas de dificuldade e controle, encurta o texto */
+  @media (max-height: 400px) {
+    .overlay { gap: 10px; }
+    .level-btn { padding: 6px 12px; font-size: 11px; letter-spacing: .12em; }
+  }
+  /* escolha do esquema de controle (só faz sentido no toque) */
+  #ctl-pick { display: none; }
+  @media (pointer: coarse) { #ctl-pick { display: flex; } }
+  @media (max-height: 460px) {
+    #disguise-screen .sub { display: none; }
+    #disguise-screen { gap: 6px; padding: 8px 16px; }
+    #disguise-body { gap: 6px; }
+    #disguise-bar button { padding: 9px 20px; letter-spacing: .2em; }
+  }
+
+  /* --- compartilhar --- */
+  .share { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
+  .share-label { font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--faint); margin-right: 6px; }
+  .share-btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 12px 20px; font-size: 13px; letter-spacing: .18em;
+    color: var(--ink); background: transparent; border-color: rgba(255,255,255,.28);
+  }
+  .share-btn svg { width: 18px; height: 18px; flex: none; }
+  .share-btn:hover, .share-btn:focus-visible { color: var(--gold); border-color: var(--gold); background: rgba(251,192,45,.06); box-shadow: none; outline: none; }
+  .share-btn[disabled] { opacity: .5; cursor: progress; }
+  .share-note { flex-basis: 100%; min-height: 1.3em; font-size: 11px; letter-spacing: .08em; color: var(--gold); user-select: text; -webkit-user-select: text; }
+  .share-note:empty { display: none; }
+  @media (max-height: 460px) {
+    .share-label { display: none; }
+    .share-btn { padding: 8px 14px; font-size: 12px; }
+    .share-btn svg { width: 15px; height: 15px; }
+  }
+  /* celular deitado com a barra de endereço do navegador: sobram de 290 a 365px de altura */
+  @media (max-height: 365px) {
+    .overlay { gap: 6px; padding: 8px 16px; }
+    .overlay h2 { font-size: clamp(18px, 4vw, 24px); }
+    .overlay p { font-size: 11px; line-height: 1.35; }
+    .overlay .sub { font-size: 10px; letter-spacing: .26em; }
+    .legend { gap: 12px; font-size: 10px; }
+    .keys { font-size: 10px; letter-spacing: .12em; }
+    button { padding: 8px 22px; font-size: 12px; letter-spacing: .24em; }
+    .btnrow { gap: 8px; }
+    .share { gap: 6px; }
+    .share-btn { padding: 7px 10px; font-size: 11px; letter-spacing: .1em; gap: 7px; }
+    .share-btn svg { width: 14px; height: 14px; }
+    #disguise-screen { gap: 5px; padding: 6px 14px; }
+  }
+</style>
+</head>
+<body>
+  <div id="stage"><div id="frame">
+    <canvas id="game" width="960" height="540"></canvas>
+
+    <div id="hud">
+      <div id="hearts"></div>
+      <div id="progress-wrap">
+        <div id="progress-label">ponte da amizade</div>
+        <div id="progress">
+          <div id="progress-fill"></div>
+          <div class="tick" id="tick-pf"></div>
+          <div id="prog-dot"></div>
+        </div>
+        <div id="ticklabels"><span style="left:0%">BR</span><span id="lbl-pf">PF</span><span style="left:100%">✈</span></div>
+      </div>
+      <div id="gate-hint">⚠ posto da pf</div>
+    </div>
+
+    <div id="flash"></div>
+    <div id="toast"></div>
+
+    <div id="dialog" class="hidden">
+      <div id="dlg-name"></div>
+      <div id="dlg-text"></div>
+      <div id="dlg-choices"></div>
+      <div id="dlg-hint"></div>
+    </div>
+
+    <!-- início -->
+    <div class="overlay" id="start-screen">
+      <div class="sub">operação amizade</div>
+      <h2>Flávio precisa atravessar</h2>
+      <p>Cruze a Ponte da Amizade, passe pela PF e embarque no avião. Todo mundo está atrás de você.</p>
+      <div class="legend">
+        <span><i style="background:#1f2f52"></i>PRF</span>
+        <span><i style="background:#f2f4f7"></i>viaturas</span>
+        <span><i style="background:#d32f2f"></i>manifestantes</span>
+        <span><i style="background:#ee3a20"></i>fantasma</span>
+        <span><i style="background:#009c3b"></i>constituição</span>
+      </div>
+      <div class="keys">
+        <span class="kb-only">setas / WASD para mover &nbsp;•&nbsp; <span class="nlives">5</span> vidas &nbsp;•&nbsp; M silencia</span>
+        <span class="touch-only"><span id="touch-hint">toque em qualquer lugar e arraste para mover</span> &nbsp;•&nbsp; <span class="nlives">5</span> vidas &nbsp;•&nbsp; 🔊 silencia</span>
+      </div>
+      <div class="level" role="group" aria-label="Dificuldade">
+        <span class="level-label">dificuldade</span>
+        <button type="button" class="level-btn" data-level="facil">fácil</button>
+        <button type="button" class="level-btn" data-level="normal">normal</button>
+        <button type="button" class="level-btn" data-level="dificil">difícil</button>
+      </div>
+      <div class="level" role="group" aria-label="Controle" id="ctl-pick">
+        <span class="level-label">controle</span>
+        <button type="button" class="level-btn" data-controls="fixo">analógico fixo</button>
+        <button type="button" class="level-btn" data-controls="auto">corre sozinho</button>
+      </div>
+      <button id="btn-start">escolher disfarce</button>
+      <div class="keys" id="ios-hint" hidden>tela cheia no iPhone: Compartilhar ▸ Adicionar à Tela de Início</div>
+    </div>
+
+    <!-- escolha do disfarce -->
+    <div class="overlay hidden" id="disguise-screen">
+      <div class="sub">antes de atravessar</div>
+      <h2>Escolha seu disfarce</h2>
+      <div id="disguise-body">
+        <div id="disguise-grid" role="radiogroup" aria-label="Disfarce"></div>
+        <div id="disguise-bar">
+          <div id="disguise-info">
+            <div id="disguise-name"></div>
+            <div id="disguise-desc"></div>
+          </div>
+          <button id="btn-confirm">atravessar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- game over -->
+    <div class="overlay hidden" id="over-screen">
+      <div class="sub" id="over-sub">fim de linha</div>
+      <h2 id="over-title">Flávio foi capturado</h2>
+      <p id="over-distance"></p>
+      <div class="btnrow">
+        <button id="btn-retry">tentar de novo</button>
+        <button id="btn-change" class="ghost">trocar disfarce</button>
+      </div>
+      <div class="level" role="group" aria-label="Dificuldade">
+        <span class="level-label">dificuldade</span>
+        <button type="button" class="level-btn" data-level="facil">fácil</button>
+        <button type="button" class="level-btn" data-level="normal">normal</button>
+        <button type="button" class="level-btn" data-level="dificil">difícil</button>
+      </div>
+    </div>
+
+  </div><!-- /frame -->
+    <!-- camada de toque: cobre a tela inteira, inclusive as faixas pretas fora do quadro 16:9 -->
+    <div id="touch">
+      <!-- analógico virtual (joystick de controle) -->
+      <div id="joy-zone">
+        <div id="joy-base"><div id="joy-knob"></div></div>
+      </div>
+      <button id="mute" aria-label="ligar/desligar o som">🔊</button>
+    </div>
+  </div>
+
+  <!-- celular em pé -->
+  <div class="overlay" id="rotate">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="19" y="5" width="26" height="54" rx="5" fill="none" stroke="#e8e6e3" stroke-width="3"/><circle cx="32" cy="51" r="2.2" fill="#e8e6e3"/></svg>
+    <h2>gire o celular</h2>
+    <p>O jogo é na horizontal. Deite o aparelho para continuar.</p>
+    <button id="btn-landscape" hidden>girar para horizontal</button>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ============================== CONSTANTES ============================== */
+  const canvas = document.getElementById("game");
+  let ctx = canvas.getContext("2d");   // let: as prévias dos disfarces trocam temporariamente o contexto
+  const W = 960, H = 540;
+
+  const START_X = 130;
+  const STRETCH = 1.5;                            // quanto a ponte é esticada em relação ao mapa original (era 1)
+  const bx = function (x) { return Math.round(START_X + (x - START_X) * STRETCH); };  // posição no mapa original -> posição na ponte
+  const BRIDGE_TOP = 150, BRIDGE_BOTTOM = 430;   // tabuleiro (inclui calçadas)
+  const ROAD_TOP = 185, ROAD_BOTTOM = 400;       // pista transitável
+  const ROAD_MID = (ROAD_TOP + ROAD_BOTTOM) / 2;
+  const GATE_X = bx(2250);                        // posto da PF
+  const BORDER_X = bx(2420);                      // divisa Brasil / Paraguai
+  const PLANE_X = bx(4180);                       // nariz do avião (escada)
+  const WORLD_W = PLANE_X + 420;
+
+  const LANE_TOP = ROAD_TOP + 28, LANE_MID = ROAD_MID, LANE_BOT = ROAD_BOTTOM - 28;
+
+  const KEYMAP = {
+    arrowup: "up", w: "up", arrowdown: "down", s: "down",
+    arrowleft: "left", a: "left", arrowright: "right", d: "right",
+  };
+
+  const TAU = Math.PI * 2;
+  const OUT = "rgba(0,0,0,.5)";
+
+  /* ============================== DIFICULDADE ============================== */
+  // Tudo que mexe na dificuldade fica aqui, num lugar só.
+  const TUNE = {
+    lives: 5,              // vidas do Flávio (era 3)
+    autoRun: 0.9,          // modo "corre sozinho": velocidade horizontal automática, fração da velocidade do Flávio
+    invuln: 1.4,           // segundos de invulnerabilidade depois de levar um golpe (era 2.6)
+    enemySpeed: 1.15,      // multiplicador geral da velocidade dos inimigos (era 1)
+    rampSpeed: 0.25,       // inimigos ficam mais rápidos ao longo da ponte: +25% perto do avião (era 0)
+    carSpeed: 1,           // multiplicador da velocidade das viaturas
+    prfTrackSpeed: 0.5,    // quanto a PRF acompanha o Flávio na vertical, fração da velocidade dela (era 0.42)
+    prfTrackX: 140,        // alcance horizontal em que a PRF "fecha o caminho" (era 130)
+    prfTrackY: 115,        // alcance vertical em que a PRF "fecha o caminho" (era 110)
+    chaseRange: 205,       // distância em que os manifestantes começam a perseguir (era 190)
+    chaseBonus: 30,        // velocidade extra na perseguição, px/s (era 25)
+    chaseCap: 0.6,         // teto da perseguição, fração da velocidade do Flávio (era 0.56)
+    gateOpen: 2.6,         // segundos com a cancela da PF aberta (era 3.0)
+    gateClosed: 2.8,       // segundos com a cancela da PF fechada (era 2.4)
+    extra: 4,              // quantos inimigos extras entram, de 0 a 12 (lista EXTRA_ENEMIES) (era 0)
+    extraCars: 2,          // quantas viaturas extras entram, de 0 a 6 (lista EXTRA_CARS) (era 0)
+    ghosts: 2,             // fantasmas do comunismo na ponte, de 0 a 2 (0 desliga)
+    ghostSpeed: 210,       // velocidade do fantasma, px/s — o Flávio corre a 245
+    ghostTurn: 2.6,        // quão rápido ele faz a curva atrás do Flávio (maior = mais difícil de despistar)
+    consts: 1,             // Constituições na ponte, de 0 a 2 (0 desliga)
+    constSpeed: 205,       // velocidade da Constituição, px/s — o Flávio corre a 245
+    constTurn: 3.2,        // quão rápido ela faz a curva atrás do Flávio (gruda mais que o fantasma, mas é mais lenta)
+  };
+  // Níveis: "normal" é o TUNE acima; os outros só sobrescrevem o que muda. setLevel() aplica o escolhido.
+  const LEVELS = {
+    facil:   { lives: 7, invuln: 2.2, enemySpeed: 0.95, rampSpeed: 0.15, prfTrackSpeed: 0.4, chaseCap: 0.5,
+               gateOpen: 3.2, gateClosed: 2.2, extra: 0, extraCars: 0, ghosts: 1, ghostSpeed: 185, ghostTurn: 2.0,
+               consts: 1, constSpeed: 180, constTurn: 2.4 },
+    normal:  {},
+    dificil: { lives: 3, invuln: 1.0, enemySpeed: 1.3, rampSpeed: 0.35, prfTrackSpeed: 0.6, chaseBonus: 40, chaseCap: 0.7,
+               gateOpen: 2.2, gateClosed: 3.2, extra: 8, extraCars: 4, ghosts: 2, ghostSpeed: 232, ghostTurn: 3.2,
+               consts: 2, constSpeed: 228, constTurn: 3.8 },
+  };
+  const LEVEL_LABEL = { facil: "fácil", normal: "normal", dificil: "difícil" };
+  const BASE_TUNE = Object.assign({}, TUNE);
+  let curLevel = "normal";
+  function setLevel(id) {
+    if (!LEVELS[id]) id = "normal";
+    curLevel = id;
+    Object.assign(TUNE, BASE_TUNE, LEVELS[id]);
+    gate.openDur = TUNE.gateOpen; gate.closedDur = TUNE.gateClosed;   // a cancela copia os tempos na criação
+    if (state !== "playing") { player.lives = TUNE.lives; updateHearts(); }
+    document.querySelectorAll(".nlives").forEach(function (el) { el.textContent = TUNE.lives; });
+    document.querySelectorAll("button[data-level]").forEach(function (b) {
+      const on = b.dataset.level === id;
+      b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    try { localStorage.setItem("cadeoflavio.level", id); } catch (e) {}
+  }
+  function levelNote() { return curLevel === "normal" ? "" : " (modo " + LEVEL_LABEL[curLevel] + ")"; }
+
+  /* ============================== ESTADO ============================== */
+  let state = "start";      // start | playing | over | cabin | grounded
+  let inCabin = false;
+  let keys = { up: false, down: false, left: false, right: false };
+  let camX = 0, time = 0, last = 0, shake = 0, groundedT = 0, dustT = 0;
+  let lastResult = null;    // como a última corrida acabou: { kind: "caught" | "ghost" | "const" | "grounded", pct }
+  let muted = false;
+
+  const player = {
+    x: START_X, y: ROAD_MID, r: 12, speed: 245,
+    lives: TUNE.lives, invuln: 0, phase: 0, moving: false,
+  };
+  const gate = { x: GATE_X, open: true, arm: 0, timer: 0, openDur: TUNE.gateOpen, closedDur: TUNE.gateClosed };
+
+  let enemies = [], cars = [], particles = [];
+  let ghosts = [], ghostNext = 0, toastT = 0;
+  let consts = [], constNext = 0;   // Constituições na ponte (mesma pegada do fantasma)
+  let borderCheered = false;        // já tocou o "passarinho" ao cruzar a divisa nesta corrida
+
+  // pseudo-aleatório determinístico (cenário não "pisca" entre partidas)
+  const rnd = (function (seed) {
+    let s = seed;
+    return function () { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; };
+  })(20241027);
+
+  /* ============================== ÁUDIO ============================== */
+  let actx = null;
+  function tone(f, d, wave, vol, f2, delay) {
+    const t = actx.currentTime + (delay || 0);
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = wave; o.frequency.setValueAtTime(f, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + d);
+    o.connect(g); g.connect(actx.destination);
+    o.start(t); o.stop(t + d + 0.03);
+  }
+  function sfx(kind) {
+    if (muted) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === "suspended") actx.resume();
+    } catch (e) { return; }
+    if (kind === "hit") { tone(240, 0.28, "sawtooth", 0.12, 55); }
+    else if (kind === "const") { tone(900, 0.08, "square", 0.045, 640); tone(900, 0.08, "square", 0.045, 640, 0.11); tone(1250, 0.4, "triangle", 0.06, 380, 0.22); }   // folhas batendo
+    else if (kind === "blip") { tone(480 + Math.random() * 120, 0.04, "square", 0.035); }
+    else if (kind === "gate") { tone(190, 0.12, "square", 0.05, 120); }
+    else if (kind === "start") { tone(330, 0.1, "square", 0.06); tone(494, 0.14, "square", 0.06, null, 0.1); }
+    else if (kind === "alarm") { tone(900, 0.16, "square", 0.05); tone(640, 0.16, "square", 0.05, null, 0.18); tone(900, 0.16, "square", 0.05, null, 0.36); }
+    else if (kind === "ghost") { tone(330, 1.2, "sine", 0.07, 105); tone(338, 1.2, "sine", 0.05, 108, 0.04); tone(165, 1.3, "triangle", 0.04, 70, 0.1); }
+    else if (kind === "fail") { tone(230, 1.4, "sawtooth", 0.11, 38); tone(115, 1.6, "square", 0.05, 30, 0.1); }
+  }
+
+  /* ============================== CENÁRIO (pré-cálculo) ============================== */
+  const lampsTop = [], lampsBot = [], piers = [], trees = [], blocksL = [], stars = [];
+  for (let x = 160; x < WORLD_W; x += 330) lampsTop.push(x);
+  for (let x = 325; x < WORLD_W; x += 330) lampsBot.push(x);
+  for (let x = 480; x < WORLD_W - 650; x += 470) piers.push(x);
+  for (let i = 0; i < 70; i++) stars.push({ x: rnd() * W, y: rnd() * 280, s: 0.6 + rnd() * 1.4, p: rnd() * 6 });
+
+  function shoreL(y) { return 290 + Math.sin(y * 0.025) * 24 + Math.sin(y * 0.07) * 8; }
+  function shoreR(y) { return WORLD_W - 540 + Math.sin(y * 0.03 + 1) * 26 + Math.sin(y * 0.08) * 8; }
+
+  (function buildScenery() {
+    // árvores
+    for (let i = 0; i < 46; i++) {
+      const left = i < 24;
+      const top = rnd() < 0.5;
+      const y = top ? 12 + rnd() * 120 : BRIDGE_BOTTOM + 38 + rnd() * 62;
+      const x = left ? 8 + rnd() * (shoreL(y) - 40) : shoreR(y) + 30 + rnd() * (WORLD_W - shoreR(y) - 40);
+      if (!left && y < 100 && x > WORLD_W - 500 && x < WORLD_W - 100) continue; // não cobre o hangar
+      trees.push({ x: x, y: y, r: 9 + rnd() * 10, tone: rnd() });
+    }
+    // prédios (Foz do Iguaçu), no canto esquerdo
+    const defs = [[10, 18, 70, 92], [88, 34, 56, 76], [150, 12, 78, 100], [236, 40, 40, 70],
+                  [14, 462, 82, 70], [104, 478, 60, 54], [172, 458, 70, 76]];
+    defs.forEach(function (d) {
+      const b = { x: d[0], y: d[1], w: d[2], h: d[3], win: [] };
+      for (let wy = 8; wy < b.h - 8; wy += 14)
+        for (let wx = 8; wx < b.w - 8; wx += 14) b.win.push({ x: wx, y: wy, on: rnd() < 0.55 });
+      blocksL.push(b);
+    });
+  })();
+
+  // textura de asfalto (granulado)
+  const asphalt = (function () {
+    const c = document.createElement("canvas"); c.width = 96; c.height = 96;
+    const g = c.getContext("2d");
+    g.fillStyle = "#383c43"; g.fillRect(0, 0, 96, 96);
+    for (let i = 0; i < 360; i++) {
+      g.fillStyle = Math.random() < 0.5 ? "rgba(255,255,255,.045)" : "rgba(0,0,0,.12)";
+      g.fillRect(Math.random() * 96, Math.random() * 96, 1 + Math.random() * 1.5, 1 + Math.random() * 1.5);
+    }
+    return ctx.createPattern(c, "repeat");
+  })();
+
+  /* ============================== HELPERS DE DESENHO ============================== */
+  function rr(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function fillRR(x, y, w, h, r, fill, stroke) {
+    rr(x, y, w, h, r);
+    ctx.fillStyle = fill; ctx.fill();
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
+  }
+  function ell(x, y, rx, ry, fill, stroke) {
+    ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, TAU);
+    ctx.fillStyle = fill; ctx.fill();
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
+  }
+  function glow(x, y, r, color, alpha) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, color.replace("A", alpha));
+    g.addColorStop(1, color.replace("A", 0));
+    ctx.fillStyle = g;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+
+  /* ============================== PESSOAS ============================== */
+  function drawPerson(x, y, o) {
+    const s = o.scale || 1;
+    const ph = o.phase || 0;
+    const mv = o.moving ? 1 : 0;
+    const sw = Math.sin(ph) * mv;
+    const bob = Math.abs(Math.cos(ph)) * 1.5 * mv + (o.idle ? Math.sin(time * 2.2) * 0.7 : 0);
+    const skin = o.skin, skinD = o.skinD || "rgba(0,0,0,.14)";
+
+    ctx.save();
+    ctx.translate(x, y - bob);
+    ctx.scale(s, s);
+
+    // sombra
+    ell(0, 19 + bob, 12, 4.5, "rgba(0,0,0,.34)");
+
+    // pernas e sapatos
+    const lL = 11 + sw * 2, lR = 11 - sw * 2;
+    fillRR(-7, 8, 6, lL, 2, o.pants, OUT);
+    fillRR(1, 8, 6, lR, 2, o.pants2 || o.pants, OUT);   // pants2: perna direita de outra cor
+    ctx.fillStyle = "rgba(255,255,255,.10)"; ctx.fillRect(-5.5, 9, 1.5, lL - 3); ctx.fillRect(2.5, 9, 1.5, lR - 3);
+    fillRR(-8.2, 8 + lL - 1.5, 8, 4, 2, o.shoes || "#171717", OUT);
+    fillRR(0.2, 8 + lR - 1.5, 8, 4, 2, o.shoes || "#171717", OUT);
+
+    // sobretudo: aba de baixo, por cima das pernas
+    if (o.coat) {
+      const hw = 12 + Math.abs(sw) * 1.3, ty = o.coatTrim || "#ffd92e";
+      const ex = function (yy) { return 9.4 + (hw - 9.4) * (yy - 4) / 12.4; };
+      ctx.fillStyle = o.coat;
+      ctx.beginPath(); ctx.moveTo(-9.4, 4); ctx.lineTo(9.4, 4); ctx.lineTo(hw, 16.4); ctx.lineTo(-hw, 16.4); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = OUT; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = "rgba(0,0,0,.17)";
+      ctx.beginPath(); ctx.moveTo(3, 4); ctx.lineTo(9.4, 4); ctx.lineTo(hw, 16.4); ctx.lineTo(3.4, 16.4); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = ty;
+      ctx.beginPath(); ctx.moveTo(-ex(14.5), 14.5); ctx.lineTo(ex(14.5), 14.5); ctx.lineTo(hw, 16.4); ctx.lineTo(-hw, 16.4); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(0, 6); ctx.lineTo(0.3, 14.5); ctx.stroke();
+    }
+
+    // braço de trás (esquerda da tela)
+    const sa = -sw * 2.6;
+    const fy = o.under ? 4.6 : 1.4, fhh = o.under ? 3.4 : 6;
+    if (o.under) fillRR(-14, -6 + sa * 0.4, 5, 11, 2.2, o.under, OUT);
+    fillRR(-14, -6 + sa * 0.4, 5, 8, 2.2, o.shirt, OUT);
+    fillRR(-13.6, fy + sa * 0.4, 4.2, fhh, 2, skin, OUT);
+    if (o.cuff) { ctx.fillStyle = o.cuff; ctx.fillRect(-14, 0.2 + sa * 0.4, 5, 1.9); }
+
+    // tronco
+    fillRR(-9, -7, 18, 17, 4, o.shirt, OUT);
+    ctx.save();
+    rr(-9, -7, 18, 17, 4); ctx.clip();
+    ctx.fillStyle = "rgba(0,0,0,.17)"; ctx.fillRect(3, -7, 8, 17);
+    ctx.fillStyle = "rgba(255,255,255,.10)"; ctx.fillRect(-9, -7, 4, 17);
+    if (o.vest) {
+      ctx.fillStyle = "#cfe35f"; ctx.fillRect(-9, -2.5, 18, 3);
+      ctx.fillStyle = "#e9eef2"; ctx.fillRect(-9, 1.5, 18, 1.2);
+    }
+    if (o.under) { ctx.fillStyle = o.under; ctx.fillRect(-9, 6.6, 18, 4); ctx.fillStyle = "rgba(0,0,0,.12)"; ctx.fillRect(3, 6.6, 8, 4); }
+    if (o.coat) {
+      const ty = o.coatTrim || "#ffd92e";
+      ctx.fillStyle = ty;   // lapelas
+      ctx.beginPath(); ctx.moveTo(-6.6, -7); ctx.lineTo(-1.2, -7); ctx.lineTo(-0.3, 3.4); ctx.lineTo(-3.6, 1.6); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(6.6, -7); ctx.lineTo(1.2, -7); ctx.lineTo(0.3, 3.4); ctx.lineTo(3.6, 1.6); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(0, 3.4); ctx.lineTo(0, 10); ctx.stroke();
+      ctx.fillStyle = ty; ctx.fillRect(-9, 3.2, 18, 2.6);   // cinto
+      ctx.fillStyle = "#6e5200"; ctx.fillRect(-1.4, 2.9, 2.8, 3.2);
+      ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.fillRect(-3.4, 7.6, 1.4, 1.4); ctx.fillRect(2, 7.6, 1.4, 1.4);
+    }
+    if (o.sash) {   // faixa presidencial na diagonal
+      ctx.fillStyle = o.sash;
+      ctx.beginPath(); ctx.moveTo(-9.2, -7); ctx.lineTo(-2.8, -7); ctx.lineTo(10, 5.8); ctx.lineTo(10, 10.5); ctx.lineTo(8.3, 10.5); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = o.sashTrim || "#ffd92e"; ctx.lineWidth = 0.9;
+      ctx.beginPath(); ctx.moveTo(-8.3, -7); ctx.lineTo(9.2, 10.5); ctx.moveTo(-3.7, -7); ctx.lineTo(10, 6.7); ctx.stroke();
+      ell(6.8, 7.4, 2.4, 2.4, "#f5c518", "rgba(0,0,0,.5)"); ell(6.8, 7.4, 1, 1, "#b8860b");
+    }
+    ctx.restore();
+    if (o.belt) {
+      ctx.fillStyle = "#101010"; ctx.fillRect(-9, 7, 18, 3);
+      ctx.fillStyle = "#c9a227"; ctx.fillRect(-1.5, 7, 3, 3);
+    }
+    if (o.badge) fillRR(3, -5.5, 4.4, 4.4, 1.2, "#d8b232", "rgba(0,0,0,.4)");
+    if (o.star) {   // estrela no peito
+      ctx.fillStyle = "#fff"; ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? 1.5 : 3.6;
+        const px = -2.6 + Math.cos(a) * rad, py = 0.4 + Math.sin(a) * rad;
+        if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+      }
+      ctx.closePath(); ctx.fill();
+    }
+    if (o.radio) fillRR(-8.6, -8, 3, 5, 1, "#222");
+    if (o.stripes) {
+      fillRR(-10.5, -7.6, 6.5, 2.6, 1, "#c9a227"); fillRR(4, -7.6, 6.5, 2.6, 1, "#c9a227");
+      ctx.fillStyle = "#6b5410"; ctx.fillRect(-8.5, -7.6, 0.8, 2.6); ctx.fillRect(6, -7.6, 0.8, 2.6);
+    }
+    if (o.tie) {
+      ctx.fillStyle = o.tie; ctx.beginPath(); ctx.moveTo(-1.6, -7); ctx.lineTo(1.6, -7); ctx.lineTo(2.2, 3.5); ctx.lineTo(0, 5.5); ctx.lineTo(-2.2, 3.5); ctx.closePath(); ctx.fill();
+    }
+    // gola
+    if (o.under) { ctx.fillStyle = o.under; ctx.beginPath(); ctx.arc(0, -7, 5, 0, Math.PI); ctx.fill(); }
+    ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(0, -7, o.under ? 3.2 : 3.6, 0, Math.PI); ctx.fill();
+
+    // pescoço
+    ctx.fillStyle = skin; ctx.fillRect(-2.6, -10.5, 5.2, 4);
+    ctx.fillStyle = "rgba(0,0,0,.16)"; ctx.fillRect(-2.6, -10.5, 5.2, 1.8);
+    if (o.coat) {   // gola levantada
+      [-1, 1].forEach(function (sd) {
+        ctx.fillStyle = o.coat;
+        ctx.beginPath(); ctx.moveTo(sd * 2.6, -12.4); ctx.lineTo(sd * 7.6, -8.8); ctx.lineTo(sd * 5.6, -6); ctx.lineTo(sd * 1.4, -8.4); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = o.coatTrim || "#ffd92e"; ctx.lineWidth = 1; ctx.stroke();
+      });
+    }
+
+    // braço da frente
+    if (o.flag) {
+      fillRR(9, -8, 5, 7, 2.2, o.shirt, OUT);
+      fillRR(10, -17, 4, 10, 2, skin, OUT);
+      ell(12, -18.4, 2.4, 2.2, skin, OUT);
+    } else {
+      if (o.under) fillRR(9, -6 - sa * 0.4, 5, 11, 2.2, o.under, OUT);
+      fillRR(9, -6 - sa * 0.4, 5, 8, 2.2, o.shirt, OUT);
+      fillRR(9.4, fy - sa * 0.4, 4.2, fhh, 2, skin, OUT);
+      if (o.cuff) { ctx.fillStyle = o.cuff; ctx.fillRect(9, 0.2 - sa * 0.4, 5, 1.9); }
+    }
+
+    // motosserra na mão da frente
+    if (o.chainsaw) {
+      const vb = Math.sin(time * 70) * (o.moving ? 0.8 : 0.35);
+      ctx.save(); ctx.translate(0, vb);
+      fillRR(18, 0.4, 14.5, 5.4, 2.6, "#b4bac4", OUT);
+      ctx.fillStyle = "#1f2227";
+      for (let i = 0; i < 7; i++) { ctx.fillRect(19.6 + i * 1.95, -0.4, 1.1, 1.3); ctx.fillRect(19.6 + i * 1.95, 5.3, 1.1, 1.3); }
+      fillRR(20, 2.2, 10.5, 1.5, 0.7, "#7b828d");
+      fillRR(8.4, -3.2, 12, 10.6, 2.8, "#e8651e", OUT);
+      ctx.fillStyle = "rgba(255,255,255,.25)"; ctx.fillRect(9.8, -2.3, 8, 1.4);
+      fillRR(10.6, 1.8, 6, 3.4, 1.2, "#2a2d33");
+      ctx.strokeStyle = "#1f2227"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(10, -3); ctx.bezierCurveTo(9.6, -9.6, 17.6, -9.6, 17.2, -3); ctx.stroke();
+      fillRR(6.2, 0.8, 2.6, 3.8, 1, "#3a3f47", OUT);
+      ctx.restore();
+      ell(11.4, 3.8 + vb, 2.5, 2.4, skin, OUT);
+    }
+
+    // peruca longa: mechas caídas atrás da cabeça
+    if (o.hairStyle === "long") {
+      ctx.fillStyle = o.hair;
+      ctx.beginPath();
+      ctx.moveTo(-8.2, -21);
+      ctx.bezierCurveTo(-14.5, -17, -13.4, -5, -10.6, -0.6);
+      ctx.quadraticCurveTo(-8.2, -1, -5.6, -3.6);
+      ctx.lineTo(-6.4, -10); ctx.lineTo(6.4, -10); ctx.lineTo(5.6, -3.6);
+      ctx.quadraticCurveTo(8.2, -1, 10.6, -0.6);
+      ctx.bezierCurveTo(13.4, -5, 14.5, -17, 8.2, -21);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = OUT; ctx.lineWidth = 1; ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,.32)"; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(-10.4, -14); ctx.quadraticCurveTo(-11.4, -8, -9.4, -3.4); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(10.4, -14); ctx.quadraticCurveTo(11.4, -8, 9.4, -3.4); ctx.stroke();
+      ctx.strokeStyle = "rgba(150,100,0,.28)";
+      ctx.beginPath(); ctx.moveTo(-8.4, -13); ctx.quadraticCurveTo(-8.8, -8, -7.6, -4.4); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(8.4, -13); ctx.quadraticCurveTo(8.8, -8, 7.6, -4.4); ctx.stroke();
+    }
+
+    // cabeça
+    ell(-7.5, -14.5, 1.8, 2.3, skin, OUT);
+    ell(7.5, -14.5, 1.8, 2.3, skin, OUT);
+    ell(0, -15, 7.6, 8.4, skin, OUT);
+    ctx.save(); ctx.beginPath(); ctx.ellipse(0, -15, 7.6, 8.4, 0, 0, TAU); ctx.clip();
+    ctx.fillStyle = skinD; ctx.fillRect(3, -24, 6, 20);
+    ctx.restore();
+
+    // barba
+    if (o.beard) {
+      ctx.fillStyle = o.beard;
+      ctx.beginPath();
+      ctx.moveTo(-7.5, -15); ctx.quadraticCurveTo(-8, -5.5, 0, -5.4); ctx.quadraticCurveTo(8, -5.5, 7.5, -15);
+      ctx.lineTo(5.6, -13); ctx.quadraticCurveTo(3, -11.3, 0, -11.8); ctx.quadraticCurveTo(-3, -11.3, -5.6, -13);
+      ctx.closePath(); ctx.fill();
+    }
+
+    // cabelo
+    if (o.hairStyle === "quiff") {
+      ctx.fillStyle = o.hair;
+      ctx.beginPath();
+      ctx.moveTo(-8.2, -14); ctx.bezierCurveTo(-10, -28, 9, -29, 8.4, -14);
+      ctx.lineTo(6.6, -17.5); ctx.quadraticCurveTo(1, -20.5, -6.4, -16.6); ctx.closePath(); ctx.fill();
+      ctx.fillRect(-8.2, -16, 1.9, 5); ctx.fillRect(6.4, -16, 1.9, 5);
+      ctx.fillStyle = "rgba(255,255,255,.18)";
+      ctx.beginPath(); ctx.ellipse(-2, -22.2, 3.2, 1, -0.3, 0, TAU); ctx.fill();
+    } else if (o.hairStyle === "long") {
+      ctx.fillStyle = o.hair;
+      ctx.beginPath();
+      ctx.moveTo(-8.9, -13); ctx.bezierCurveTo(-11, -28, 11, -28, 8.9, -13);
+      ctx.lineTo(7.2, -16.4);
+      ctx.quadraticCurveTo(2.8, -19.8, -1, -19.2);
+      ctx.quadraticCurveTo(-5.4, -18.8, -7.2, -14.8);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.3)"; ctx.beginPath(); ctx.ellipse(-2.4, -23.4, 3.6, 1.1, -0.25, 0, TAU); ctx.fill();
+    } else if (o.hairStyle === "swoop") {
+      // volume principal
+      ctx.fillStyle = o.hair;
+      ctx.beginPath();
+      ctx.moveTo(-8.8, -12.6);
+      ctx.bezierCurveTo(-13.6, -19, -11.6, -30, -1.2, -30.4);
+      ctx.bezierCurveTo(10.6, -30.8, 14.4, -22, 9.6, -12.6);
+      ctx.lineTo(8, -16);
+      ctx.bezierCurveTo(4, -15, -2, -16.6, -6.6, -18.4);
+      ctx.lineTo(-7.6, -14);
+      ctx.closePath(); ctx.fill();
+      // franja varrendo a testa (da esquerda-cima para a direita-baixo)
+      ctx.fillStyle = "#f9d85c";
+      ctx.beginPath();
+      ctx.moveTo(-8.4, -22.4);
+      ctx.bezierCurveTo(-3.6, -27.4, 6.6, -27, 12, -17.2);
+      ctx.lineTo(9.8, -13);
+      ctx.bezierCurveTo(7.8, -17.8, -0.6, -20.4, -7.6, -17.8);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "rgba(150,90,0,.35)"; ctx.lineWidth = 0.7; ctx.stroke();
+      ctx.strokeStyle = "rgba(255,248,200,.8)"; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(-6.4, -23); ctx.bezierCurveTo(-1.8, -26.4, 6, -25.4, 10, -18.4); ctx.stroke();
+      ctx.strokeStyle = "rgba(176,104,10,.4)";
+      ctx.beginPath(); ctx.moveTo(-6.6, -20.6); ctx.bezierCurveTo(-1.6, -23.6, 5, -22.6, 8.4, -16.6); ctx.stroke();
+      ctx.fillStyle = "rgba(120,60,0,.18)";   // sombra da franja na testa
+      ctx.beginPath(); ctx.moveTo(-7.6, -17.8); ctx.bezierCurveTo(-0.6, -20.4, 7.8, -17.8, 9.8, -13); ctx.lineTo(9.8, -12); ctx.bezierCurveTo(7, -15.6, -0.6, -18.4, -7.8, -16.4); ctx.closePath(); ctx.fill();
+    } else if (!o.hat) {
+      ctx.fillStyle = o.hair;
+      ctx.beginPath();
+      ctx.moveTo(-8, -14); ctx.bezierCurveTo(-9, -25, 9, -25, 8, -14);
+      ctx.lineTo(6.4, -17.2); ctx.quadraticCurveTo(0, -19.5, -6.4, -17.2); ctx.closePath(); ctx.fill();
+    } else {
+      ctx.fillStyle = o.hair; ctx.fillRect(-7.8, -17, 2, 4); ctx.fillRect(5.8, -17, 2, 4);
+    }
+
+    // rosto
+    if (o.shades) {
+      fillRR(-6.4, -17.4, 12.8, 3.8, 1.6, "#0b0b0e");
+      ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fillRect(-5, -16.8, 3, 0.9); ctx.fillRect(1, -16.8, 3, 0.9);
+    } else {
+      ell(-3, -15.2, 2, 1.6, "#fff"); ell(3, -15.2, 2, 1.6, "#fff");
+      ell(-2.8, -15.1, 1, 1.1, "#1a1210"); ell(3.2, -15.1, 1, 1.1, "#1a1210");
+      ctx.strokeStyle = o.brow || o.hair; ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.moveTo(-5, -17.8 + (o.angry ? -0.8 : 0)); ctx.lineTo(-1.4, -17.4 + (o.angry ? 0.9 : 0)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(5, -17.8 + (o.angry ? -0.8 : 0)); ctx.lineTo(1.4, -17.4 + (o.angry ? 0.9 : 0)); ctx.stroke();
+      if (o.glasses) {   // óculos de armação redonda
+        ell(-3.3, -15.2, 3, 2.8, "rgba(190,225,255,.22)"); ell(3.3, -15.2, 3, 2.8, "rgba(190,225,255,.22)");
+        ctx.strokeStyle = o.glasses; ctx.lineWidth = 1.25;
+        ctx.beginPath(); ctx.ellipse(-3.3, -15.2, 3, 2.8, 0, 0, TAU); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(3.3, -15.2, 3, 2.8, 0, 0, TAU); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-0.4, -15.6); ctx.quadraticCurveTo(0, -16.5, 0.4, -15.6); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-6.3, -15.6); ctx.lineTo(-7.9, -16); ctx.moveTo(6.3, -15.6); ctx.lineTo(7.9, -16); ctx.stroke();
+        ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.fillRect(-4.8, -16.7, 1.4, 0.8); ctx.fillRect(1.8, -16.7, 1.4, 0.8);
+      }
+    }
+    ctx.fillStyle = "rgba(0,0,0,.14)";
+    ctx.beginPath(); ctx.moveTo(0, -14.5); ctx.lineTo(-1.4, -11.8); ctx.lineTo(1.4, -11.8); ctx.closePath(); ctx.fill();
+    // boca
+    if (o.talk) {
+      ell(0, -9.6, 2.1, 0.8 + Math.abs(Math.sin(time * 16)) * 1.5, "#3a0f0f");
+    } else if (o.smile) {
+      ctx.strokeStyle = o.beard ? "#f4e6d8" : "#5a2a22"; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(0, -11.4, 2.8, 0.2, Math.PI - 0.2); ctx.stroke();
+    } else {
+      ctx.strokeStyle = "#5a2a22"; ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      if (o.angry) { ctx.moveTo(-2.4, -9.8); ctx.lineTo(2.4, -9.8); }
+      else { ctx.arc(0, -11, 2.4, 0.3, Math.PI - 0.3); }
+      ctx.stroke();
+    }
+    ctx.fillStyle = "rgba(255,120,100,.16)"; ell(-5, -11.7, 1.7, 1.1, "rgba(255,110,100,.16)"); ell(5, -11.7, 1.7, 1.1, "rgba(255,110,100,.16)");
+
+    // chapéus
+    if (o.hat === "cap") {
+      ctx.fillStyle = o.hatColor;
+      ctx.beginPath(); ctx.moveTo(-8.8, -19); ctx.bezierCurveTo(-9.5, -31, 9.5, -31, 8.8, -19); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = OUT; ctx.lineWidth = 1; ctx.stroke();
+      fillRR(-9.4, -21, 18.8, 3.6, 1.6, o.hatBrim || "#10192e", OUT);
+      if (o.hatBadge) { ell(0, -25, 2.1, 2.1, "#d8b232", "rgba(0,0,0,.4)"); }
+      if (o.hatText) {
+        ctx.fillStyle = "#fff"; ctx.font = "bold 3.8px Arial, Helvetica, sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(o.hatText, 0, -24.2);
+      }
+      if (o.hatLogo === "mst") {   // mapa do Brasil + casal com facão, simplificados
+        ctx.save(); ctx.translate(0, -24.6); ctx.scale(0.58, 0.58);
+        ctx.fillStyle = "#fff"; ctx.beginPath();
+        ctx.moveTo(-5, -4); ctx.lineTo(-1, -6.6); ctx.lineTo(3, -5.6); ctx.lineTo(6, -3); ctx.lineTo(6.4, 0.2);
+        ctx.lineTo(4.2, 3); ctx.lineTo(1.8, 5.2); ctx.lineTo(-0.8, 7); ctx.lineTo(-2.4, 5); ctx.lineTo(-4, 2.4); ctx.lineTo(-5.4, -0.8); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#b71c1c";
+        ell(-1.4, -0.6, 0.95, 0.95, "#b71c1c"); ell(1.8, -1, 0.95, 0.95, "#b71c1c");
+        ctx.fillRect(-2.3, 0.5, 1.8, 3.2); ctx.fillRect(0.9, 0.2, 1.8, 3.4);
+        ctx.strokeStyle = "#3a0a0a"; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(2.6, -0.4); ctx.lineTo(4.4, -3.2); ctx.stroke();
+        ctx.restore();
+      }
+    } else if (o.hat === "pilot") {
+      ctx.fillStyle = "#f3f5f8";
+      ctx.beginPath(); ctx.moveTo(-9.6, -19); ctx.bezierCurveTo(-11, -30, 11, -30, 9.6, -19); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = OUT; ctx.lineWidth = 1; ctx.stroke();
+      fillRR(-10, -22.6, 20, 4.8, 1.6, "#142347", OUT);
+      fillRR(-8, -20.4, 16, 0.9, 0.4, "#d8b232");
+      ctx.fillStyle = "#101010"; ctx.beginPath(); ctx.ellipse(0, -18.6, 9.4, 1.9, 0, 0, Math.PI); ctx.fill();
+      ell(0, -26.5, 2.5, 2.5, "#d8b232", "rgba(0,0,0,.45)");
+      ctx.fillStyle = "#fff4c2"; ctx.fillRect(-0.5, -27.8, 1, 2.6);
+    }
+    if (o.headset) {
+      ctx.strokeStyle = "#16181d"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(0, -15, 9.4, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+      fillRR(-10.3, -17, 3.2, 6, 1.4, "#16181d"); fillRR(7.1, -17, 3.2, 6, 1.4, "#16181d");
+      ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-8.7, -11); ctx.quadraticCurveTo(-8, -6.5, -3.5, -8); ctx.stroke();
+      ell(-3.2, -8, 1.3, 1.3, "#16181d");
+    }
+
+    // bandeira vermelha
+    if (o.flag) {
+      const px = 12, py0 = -18.4, py1 = -53;
+      ctx.strokeStyle = "#4a3320"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(px, py0); ctx.lineTo(px, py1); ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,.25)"; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(px - 0.6, py0); ctx.lineTo(px - 0.6, py1); ctx.stroke();
+      ell(px, py1 - 1.2, 1.8, 1.8, "#d8b232");
+      const segs = 6, fw = 26, fh = 16;
+      for (let i = 0; i < segs; i++) {
+        const k0 = i / segs, k1 = (i + 1) / segs;
+        const w0 = Math.sin((o.flagPhase || 0) + k0 * 4.2) * 2.4 * k0, w1 = Math.sin((o.flagPhase || 0) + k1 * 4.2) * 2.4 * k1;
+        ctx.beginPath();
+        ctx.moveTo(px + k0 * fw, py1 + w0);
+        ctx.lineTo(px + k1 * fw, py1 + w1);
+        ctx.lineTo(px + k1 * fw, py1 + fh + w1 * 0.9);
+        ctx.lineTo(px + k0 * fw, py1 + fh + w0 * 0.9);
+        ctx.closePath();
+        ctx.fillStyle = i % 2 ? "#c62828" : "#e53935"; ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  /* ============================== DISFARCES ============================== */
+  // base = o Flávio de sempre; cada disfarce sobrescreve/ acrescenta opções do drawPerson
+  const FLAVIO = {
+    hair: "#0c0c10", hairStyle: "quiff", skin: "#f7dcc6", skinD: "rgba(120,60,40,.10)",
+    shirt: "#fbc02d", pants: "#2a5bd0", shoes: "#232323", smile: true,
+  };
+  const DISGUISES = [
+    { id: "loira", name: "Mili Ciana", short: "Mili Ciana", proper: true,
+      desc: "Clássico dos filmes de espionagem. Ninguém reconhece.",
+      opts: { hairStyle: "long", hair: "#f3d567", brow: "#9a7a2a", glasses: "#17171d" } },
+    { id: "lula", name: "Barba e camisa do Lula (PT)", short: "Lula (PT)",
+      desc: "Barba branca, camisa vermelha com estrela. A calça verde e amarela é só um detalhe.",
+      opts: { hairStyle: "short", hair: "#d2cdc4", brow: "#8d877d", beard: "#efede8", shirt: "#e4262f", star: true, pants: "#12a04a", pants2: "#f7d51d" } },
+    { id: "detetive", name: "Sobretudo de detetive verde e amarelo", short: "Detetive",
+      desc: "Gola levantada e muito mistério. Discreto como um semáforo.",
+      opts: { shirt: "#168a3d", coat: "#168a3d", coatTrim: "#ffd92e", cuff: "#ffd92e" } },
+    { id: "faixa", name: "Faixa de presidente falsa", short: "Faixa falsa",
+      desc: "Autoridade instantânea. Autenticidade: nenhuma.",
+      opts: { sash: "#10a047", sashTrim: "#ffd92e" } },
+    { id: "mst", name: "Boné do MST", short: "Boné MST",
+      desc: "Boné vermelho: é só se misturar com a multidão.",
+      opts: { hairStyle: null, hat: "cap", hatColor: "#d32f2f", hatBrim: "#8e1b1b", hatLogo: "mst" } },
+    { id: "maga", name: "Boné MAGA", short: "Boné MAGA",
+      desc: "Make Ponte Great Again.",
+      opts: { hairStyle: null, hat: "cap", hatColor: "#c8102e", hatBrim: "#7a0a1b", hatText: "MAGA" } },
+    { id: "trump", name: "Peruca do Donald Trump", short: "Peruca Trump",
+      desc: "Topete dourado impossível de não notar.",
+      opts: { hairStyle: "swoop", hair: "#f4c542", brow: "#b8862a" } },
+    { id: "milei", name: "Motosserra do Javier Milei", short: "Motosserra",
+      desc: "Ninguém discute com quem segura uma motosserra.",
+      opts: { chainsaw: true }, previewDx: -16 },
+  ];
+  let disguiseIdx = 0;
+  function disguiseOpts(i) { return Object.assign({}, FLAVIO, DISGUISES[i].opts); }
+
+  function playerOpts() {
+    return Object.assign(disguiseOpts(disguiseIdx), {
+      phase: player.phase, moving: player.moving, idle: !player.moving,
+    });
+  }
+
+  /* ============================== INIMIGOS ============================== */
+  const SKINS = ["#f0c8a0", "#e0a97e", "#c68a5c", "#a8693f"];
+  const HAIRS = ["#15151a", "#2a1b12", "#3b2a1a", "#5a3a22"];
+  const pick = function (a) { return a[Math.floor(rnd() * a.length)]; };
+
+  // velocidade base × multiplicador geral × rampa (mais rápido perto do avião)
+  function scaleSpeed(x, sp) {
+    const k = Math.max(0, Math.min(1, (x - START_X) / (PLANE_X - START_X)));
+    return sp * TUNE.enemySpeed * (1 + TUNE.rampSpeed * k);
+  }
+  function spawnGhost(sp, i) {
+    const behind = sp.from === "behind";
+    ghosts.push({
+      x: player.x + (behind ? -560 : 640), y: Math.max(ROAD_TOP, Math.min(ROAD_BOTTOM, player.y)),
+      vx: 0, vy: 0, r: 15, age: 0, alpha: 0, ph: i * 2.3, wisp: 0,
+    });
+    sfx("ghost");
+    showToast("⚠ o fantasma do comunismo " + (behind ? "está atrás de você" : "vem de frente"));
+  }
+  function showToast(text) { $("toast").textContent = text; $("toast").classList.add("on"); toastT = 3; }
+  function spawnConst(sp, i) {
+    const behind = sp.from === "behind";
+    consts.push({
+      x: player.x + (behind ? -560 : 640), y: Math.max(ROAD_TOP, Math.min(ROAD_BOTTOM, player.y)),
+      vx: 0, vy: 0, r: 15, age: 0, alpha: 0, ph: i * 1.7, flap: 0, taunted: false,
+    });
+    sfx("const");
+    taunt("ate-teu-pai");   // "Quero que vote 100%, até o teu pai"
+    showToast("⚠ a Constituição " + (behind ? "vem atrás de você" : "vem de frente"));
+  }
+  // quando (posição do Flávio) cada Constituição aparece, e de que lado
+  const CONST_SPAWNS = [
+    { x: bx(1900), from: "ahead" },    // 1ª: sai do posto da PF e vem de frente
+    { x: bx(3300), from: "behind" },   // 2ª: já do lado paraguaio, no encalço
+  ];
+
+  function addPRF(x, y, range, speed) {
+    enemies.push({
+      type: "prf", x: x, y: y, baseY: y, minX: x - range, maxX: x + range,
+      dir: rnd() < 0.5 ? -1 : 1, speed: scaleSpeed(x, speed), r: 12, phase: rnd() * 6,
+      skin: pick(SKINS), hair: pick(HAIRS), shades: rnd() < 0.6,
+    });
+  }
+  function addRed(x, y, range, speed) {
+    enemies.push({
+      type: "red", x: x, y: y, baseY: y, minX: x - range, maxX: x + range,
+      dir: rnd() < 0.5 ? -1 : 1, speed: scaleSpeed(x, speed), r: 12, phase: rnd() * 6,
+      chaseRange: TUNE.chaseRange, flagPhase: rnd() * 6, chasing: false,
+      skin: pick(SKINS), hair: pick(HAIRS), cap: rnd() < 0.4, beard: rnd() < 0.25,
+    });
+  }
+  function addCar(x, y, range, speed) {
+    cars.push({ x: x, y: y, minX: x - range, maxX: x + range, dir: rnd() < 0.5 ? -1 : 1, speed: speed * TUNE.carSpeed, ph: rnd() * 4 });
+  }
+
+  // [tipo, x, faixa, alcance da patrulha, velocidade]
+  const EXTRA_ENEMIES = [
+    ["prf", bx(660), LANE_MID, 110, 108], ["red", bx(1340), LANE_MID, 120, 122], ["prf", bx(1830), LANE_BOT, 120, 112],
+    ["red", bx(2640), LANE_TOP, 120, 128], ["prf", bx(2960), LANE_MID, 130, 114], ["red", bx(3120), LANE_TOP, 120, 132],
+    ["prf", bx(3420), LANE_MID, 120, 116], ["red", bx(3560), LANE_BOT, 110, 134], ["prf", bx(3720), LANE_BOT, 100, 118],
+    ["red", bx(3990), LANE_TOP, 90, 138], ["prf", bx(1000), LANE_TOP, 110, 110], ["red", bx(1500), LANE_MID, 110, 124],
+  ];
+  // [x, faixa, alcance, velocidade]
+  const EXTRA_CARS = [
+    [bx(700), LANE_BOT, 360, 235], [bx(1330), LANE_MID, 400, 250], [bx(2480), LANE_TOP, 330, 255],
+    [bx(3100), LANE_TOP, 420, 262], [bx(3580), LANE_MID, 380, 268], [bx(3960), LANE_TOP, 240, 275],
+  ];
+
+  // quando (posição do Flávio) cada fantasma aparece, e de que lado
+  const GHOST_SPAWNS = [
+    { x: bx(1250), from: "behind" },   // 1º: surge atrás e vai no encalço
+    { x: bx(2700), from: "ahead" },    // 2º: vem de frente, já do lado paraguaio
+  ];
+
+  function buildEnemies() {
+    ghosts = []; ghostNext = 0; toastT = 0;
+    consts = []; constNext = 0;
+    enemies = []; cars = [];
+    // --- lado brasileiro ---
+    addPRF(bx(560), LANE_TOP, 160, 105);
+    addPRF(bx(760), LANE_BOT, 150, 110);
+    addRed(bx(920), LANE_MID, 150, 118);
+    addPRF(bx(1080), LANE_MID, 150, 108);
+    addRed(bx(1260), LANE_TOP, 170, 120);
+    addPRF(bx(1420), LANE_BOT, 160, 112);
+    addRed(bx(1600), LANE_BOT, 160, 122);
+    addPRF(bx(1740), LANE_TOP, 140, 108);
+    addRed(bx(1900), LANE_MID, 140, 125);
+    addPRF(bx(2000), LANE_BOT, 110, 105);
+    // --- posto da PF ---
+    addPRF(GATE_X - 220, LANE_TOP, 90, 100);
+    addPRF(GATE_X - 110, LANE_BOT, 70, 100);
+    addPRF(GATE_X + 140, LANE_MID, 70, 95);
+    addPRF(GATE_X + 260, LANE_TOP, 80, 105);
+    // --- lado paraguaio ---
+    addRed(bx(2560), LANE_MID, 160, 128);
+    addPRF(bx(2700), LANE_BOT, 150, 112);
+    addPRF(bx(2860), LANE_TOP, 170, 112);
+    addRed(bx(3040), LANE_BOT, 150, 130);
+    addPRF(bx(3200), LANE_MID, 160, 110);
+    addRed(bx(3340), LANE_TOP, 160, 132);
+    addPRF(bx(3500), LANE_BOT, 150, 115);
+    addRed(bx(3660), LANE_MID, 150, 135);
+    addPRF(bx(3800), LANE_TOP, 140, 115);
+    addRed(bx(3930), LANE_BOT, 120, 135);
+    addPRF(bx(4060), LANE_MID, 90, 108);
+
+    // viaturas
+    addCar(bx(1000), LANE_TOP, 440, 215);
+    addCar(bx(1620), LANE_BOT, 440, 235);
+    addCar(bx(2010), LANE_MID, 300, 205);
+    addCar(bx(2860), LANE_MID, 440, 245);
+    addCar(bx(3360), LANE_TOP, 440, 255);
+    addCar(bx(3790), LANE_BOT, 380, 250);
+
+    // extras (dificuldade): entram na ordem da lista, conforme TUNE.extra / TUNE.extraCars
+    EXTRA_ENEMIES.slice(0, TUNE.extra).forEach(function (d) { (d[0] === "prf" ? addPRF : addRed)(d[1], d[2], d[3], d[4]); });
+    EXTRA_CARS.slice(0, TUNE.extraCars).forEach(function (d) { addCar(d[0], d[1], d[2], d[3]); });
+  }
+
+  /* ============================== ENTRADA ============================== */
+  window.addEventListener("keydown", function (e) {
+    const k = e.key.toLowerCase();
+    // tela de disfarces: setas/WASD/1-8 escolhem, espaço/enter confirma
+    if (state === "select") {
+      const n = DISGUISES.length;
+      if (k === "m") setMuted(!muted);
+      else if (k === "arrowright" || k === "d") selectDisguise((disguiseIdx + 1) % n);
+      else if (k === "arrowleft" || k === "a") selectDisguise((disguiseIdx + n - 1) % n);
+      else if (k === "arrowdown" || k === "s") selectDisguise((disguiseIdx + 4) % n);
+      else if (k === "arrowup" || k === "w") selectDisguise((disguiseIdx + n - 4) % n);
+      else if (k >= "1" && k <= "8") selectDisguise(+k - 1);
+      else if (k === " " || k === "enter") startGame();
+      else return;
+      e.preventDefault();
+      return;
+    }
+    if (KEYMAP[k]) { keys[KEYMAP[k]] = true; e.preventDefault(); }
+    if (k === "m") { setMuted(!muted); return; }
+    if (k === " " || k === "enter") {
+      e.preventDefault();
+      if (state === "start") openDisguise();
+      else if (state === "over") startGame();
+      else if (state === "cabin") dlgAdvance();
+    }
+    if (state === "cabin" && (k === "1" || k === "2")) {
+      const line = SCRIPT[dlgIndex];
+      if (line && line.choices && dlgChars >= line.text.length && line.choices[+k - 1]) chooseOption(+k - 1);
+    }
+  });
+  window.addEventListener("keyup", function (e) {
+    const k = e.key.toLowerCase();
+    if (KEYMAP[k]) keys[KEYMAP[k]] = false;
+  });
+
+  /* ---- toque ---- */
+  const coarseMQ = window.matchMedia("(pointer: coarse)");
+  const portraitMQ = window.matchMedia("(orientation: portrait) and (pointer: coarse) and (max-width: 700px)");
+
+  /* ---- vozes (memes) ---- */
+  const VOICE_SRC = {
+    "cade-flavio": "assets/audio/cade-flavio.mp3",
+    "bora-pra-rua": "assets/audio/bora-pra-rua.mp3",
+    "pessoal-urgente": "assets/audio/pessoal-urgente.mp3",
+    "defende-meu-pai": "assets/audio/defende-meu-pai.mp3",
+    "explode-video": "assets/audio/explode-video.mp3",
+    "picanha": "assets/audio/picanha.mp3",
+    "mesmo-mundo": "assets/audio/mesmo-mundo.mp3",
+    "ate-teu-pai": "assets/audio/ate-teu-pai.mp3",
+    "passarinho": "assets/audio/passarinho.mp3",
+    "faz-o-l": "assets/audio/faz-o-l.mp3",
+  };
+  const VOICES = {};
+  for (const k in VOICE_SRC) { const a = new Audio(VOICE_SRC[k]); a.preload = "auto"; VOICES[k] = a; }
+  let voiceNow = null;
+  let gateWarned = false;   // "pessoal urgente" toca uma vez por corrida
+  function voice(name) {
+    if (muted) return;
+    const a = VOICES[name];
+    if (!a) return;
+    if (voiceNow && voiceNow !== a) { voiceNow.pause(); voiceNow.currentTime = 0; }
+    a.currentTime = 0;
+    const p = a.play();
+    if (p && p.catch) p.catch(function () {});
+    voiceNow = a;
+  }
+  function stopVoice() { if (voiceNow) { voiceNow.pause(); voiceNow.currentTime = 0; voiceNow = null; } }
+  // provocações em rodízio: "faz o L", "até teu pai" e "defende meu pai" (aparição da Constituição,
+  // encalço e golpes); nunca repete a última tocada
+  const TAUNTS = ["faz-o-l", "ate-teu-pai", "defende-meu-pai"];
+  let lastTaunt = "";
+  function taunt(name) {
+    const pick = name || TAUNTS[(TAUNTS.indexOf(lastTaunt) + 1) % TAUNTS.length];
+    lastTaunt = pick;
+    voice(pick);
+  }
+
+  function setMuted(v) {
+    muted = v;
+    if (muted) stopVoice();
+    const b = document.getElementById("mute");
+    if (b) b.textContent = muted ? "🔇" : "🔊";
+  }
+
+  // analógico virtual: a base nasce onde o dedo toca; o deslocamento do
+  // "cogumelo" em relação ao centro vira um vetor (direção + magnitude 0..1).
+  const touchEl = document.getElementById("touch");
+  const joyZone = document.getElementById("joy-zone");
+  const joyBase = document.getElementById("joy-base");
+  const joyKnob = document.getElementById("joy-knob");
+  const joy = { active: false, x: 0, y: 0 };   // x,y normalizados (-1..1), |v| <= 1
+  // esquema de controle: "fixo" = analógico com a base parada onde o dedo tocou;
+  // "auto" = Flávio corre sozinho e o dedo só diz em que altura da pista ele deve ficar
+  let controls = "fixo";
+  const lane = { active: false, y: 0 };        // modo auto: altura pedida pelo dedo, em coordenada do mundo
+  // sensibilidade em pixels de dedo, independente do tamanho do desenho do analógico
+  const JOY_DEAD_PX = 5;    // mexeu menos que isso a partir do centro: parado (era 12% do raio, ~7px)
+  const JOY_FULL_PX = 20;   // mexeu isso: velocidade máxima (era 72% do raio, ~35 a 40px); além disso só conta a direção
+  const JOY_DEAD = JOY_DEAD_PX / JOY_FULL_PX;   // zona morta normalizada (usada no update)
+  let joyPointer = null, joyCX = 0, joyCY = 0, joyR = 60;
+
+  function joySize() { return joyBase.offsetWidth || 120; }
+  function placeBase(lx, ly) {
+    joyCX = lx; joyCY = ly; joyR = joySize() * 0.4;   // raio máximo de curso do cogumelo
+    joyBase.style.left = lx + "px";
+    joyBase.style.top = ly + "px";
+  }
+  function setKnob(ox, oy) {
+    joyKnob.style.transform = "translate(calc(-50% + " + ox + "px), calc(-50% + " + oy + "px))";
+  }
+  function joyIdle() {
+    const b = touchEl.getBoundingClientRect();
+    placeBase(b.width * 0.19, b.height * 0.64);   // posição de descanso (dica visual)
+    setKnob(0, 0);
+  }
+  function joyReset() {
+    joyPointer = null; joy.active = false; joy.x = 0; joy.y = 0; lane.active = false;
+    joyBase.classList.remove("active");
+    joyIdle();
+  }
+  function joyFrom(e) {
+    const b = touchEl.getBoundingClientRect();
+    const px = e.clientX - b.left, py = e.clientY - b.top;
+    let ox = px - joyCX, oy = py - joyCY;
+    const d = Math.hypot(ox, oy);
+    if (d > JOY_FULL_PX) { ox *= JOY_FULL_PX / d; oy *= JOY_FULL_PX / d; }   // a base fica parada: além do curso só conta a direção
+    const gain = joyR / JOY_FULL_PX;             // desenho ampliado: o cogumelo chega no aro na velocidade máxima
+    setKnob(ox * gain, oy * gain);
+    joy.x = ox / JOY_FULL_PX; joy.y = oy / JOY_FULL_PX;
+  }
+  // modo auto: o dedo marca a altura da pista (1:1 com o mundo: o dedo na altura da faixa)
+  function laneFrom(e) {
+    const f = document.getElementById("frame").getBoundingClientRect();
+    lane.y = (e.clientY - f.top) / f.height * H;
+    lane.active = true;
+  }
+  joyZone.addEventListener("pointerdown", function (e) {
+    e.preventDefault();
+    joyPointer = e.pointerId;
+    try { joyZone.setPointerCapture(e.pointerId); } catch (err) {}
+    if (controls === "auto") { laneFrom(e); return; }
+    const b = touchEl.getBoundingClientRect();
+    placeBase(e.clientX - b.left, e.clientY - b.top);   // base nasce sob o dedo
+    joy.active = true;
+    joyBase.classList.add("active");
+    joyFrom(e);
+  });
+  joyZone.addEventListener("pointermove", function (e) {
+    if (e.pointerId !== joyPointer) return;
+    if (controls === "auto") laneFrom(e); else joyFrom(e);
+  });
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (t) {
+    joyZone.addEventListener(t, function (e) { if (e.pointerId === joyPointer) joyReset(); });
+  });
+  joyZone.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  window.addEventListener("resize", function () { if (!joy.active) joyIdle(); });
+  joyIdle();
+
+  // mantido o nome antigo: zera o movimento de toque (usado em pausas/telas)
+  function releaseKeys() { joyReset(); }
+
+  // tela cheia + trava na horizontal (Android/Chrome; precisa de um toque do usuário).
+  // No iPhone/Safari o navegador não permite, então vale o aviso "gire o celular".
+  function canLockLandscape() {
+    const el = document.documentElement;
+    return !!(screen.orientation && screen.orientation.lock && (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  const installedMQ = window.matchMedia("(display-mode: fullscreen), (display-mode: standalone)");
+  function enterLandscape() {
+    if (!coarseMQ.matches) return;
+    const el = document.documentElement;
+    const lock = function () {
+      try { screen.orientation.lock("landscape").catch(function () {}); } catch (err) {}
+    };
+    if (installedMQ.matches) { lock(); return; }   // app instalado já está em tela cheia; só garante a orientação
+    const fs = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (fs && !document.fullscreenElement && !document.webkitFullscreenElement) {
+      try {
+        const p = fs.call(el);
+        if (p && p.then) p.then(lock, function () {}); else lock();
+      } catch (err) {}
+    } else if (canLockLandscape()) lock();
+  }
+
+  /* ============================== HUD ============================== */
+  const $ = function (id) { return document.getElementById(id); };
+  const HEART = '<svg viewBox="0 0 24 22"><path d="M12 21 C-6 9 4 -3 12 5 C20 -3 30 9 12 21Z" fill="#e53935" stroke="#7f1212" stroke-width="1.5"/><path d="M6 6.4 C7.2 4.6 9.2 4.4 10.4 5.6" stroke="rgba(255,255,255,.55)" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
+
+  function updateHearts() {
+    let html = "";
+    for (let i = 0; i < TUNE.lives; i++) html += i < player.lives ? HEART : HEART.replace("<svg", '<svg class="off"');
+    $("hearts").innerHTML = html;
+  }
+  (function initProgressMarks() {
+    const pct = (GATE_X - START_X) / (PLANE_X - 40 - START_X) * 100;
+    $("tick-pf").style.left = pct + "%";
+    $("lbl-pf").style.left = pct + "%";
+  })();
+
+  function flash() {
+    const f = $("flash");
+    f.style.opacity = "1";
+    setTimeout(function () { f.style.opacity = "0"; }, 130);
+  }
+
+  /* ============================== FLUXO ============================== */
+  function setHud(on) {
+    $("hud").classList.toggle("off", !on);
+    $("touch").classList.toggle("off", !on);
+  }
+
+  function startGame() {
+    player.x = START_X; player.y = ROAD_MID; player.lives = TUNE.lives; player.invuln = 0; player.phase = 0;
+    gate.open = true; gate.arm = 0; gate.timer = 0;
+    particles = []; shake = 0; groundedT = 0; inCabin = false;
+    buildEnemies();
+    $("toast").classList.remove("on");
+    state = "playing";
+    ["start-screen", "over-screen", "disguise-screen", "dialog"].forEach(function (id) { $(id).classList.add("hidden"); });
+    setHud(true);
+    updateHearts();
+    setEndText("fim de linha", "Flávio foi capturado", "");
+    sfx("start");
+    gateWarned = false; borderCheered = false;
+    voice("bora-pra-rua");
+  }
+
+  /* ---------- escolha do disfarce ---------- */
+  const PW = 192, PH = 220;   // resolução interna das prévias
+  const cards = [];
+
+  function buildDisguiseGrid() {
+    const grid = $("disguise-grid");
+    DISGUISES.forEach(function (d, i) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "disguise";
+      b.setAttribute("role", "radio"); b.setAttribute("aria-label", d.name);
+      const cv = document.createElement("canvas"); cv.width = PW; cv.height = PH;
+      const nm = document.createElement("span"); nm.className = "dname"; nm.textContent = d.short;
+      b.appendChild(cv); b.appendChild(nm);
+      b.addEventListener("click", function () { selectDisguise(i); });
+      grid.appendChild(b);
+      cards.push({ el: b, g: cv.getContext("2d") });
+    });
+    selectDisguise(0, true);
+  }
+
+  function selectDisguise(i, silent) {
+    disguiseIdx = i;
+    cards.forEach(function (c, k) {
+      c.el.setAttribute("aria-checked", k === i ? "true" : "false");
+      c.el.tabIndex = k === i ? 0 : -1;
+    });
+    $("disguise-name").textContent = DISGUISES[i].name;
+    $("disguise-desc").textContent = DISGUISES[i].desc;
+    if (!silent) { sfx("blip"); cards[i].el.focus({ preventScroll: true }); }
+  }
+
+  // desenha cada prévia com o mesmo drawPerson do jogo (trocando o contexto por um instante)
+  function drawPreviews() {
+    const main = ctx;
+    cards.forEach(function (c, i) {
+      const g = c.g, sel = i === disguiseIdx;
+      g.clearRect(0, 0, PW, PH);
+      const sp = g.createRadialGradient(PW / 2, PH * 0.62, 4, PW / 2, PH * 0.62, PW * 0.62);
+      sp.addColorStop(0, "rgba(251,192,45,.16)"); sp.addColorStop(1, "rgba(251,192,45,0)");
+      g.fillStyle = sp; g.fillRect(0, 0, PW, PH);
+      ctx = g;
+      drawPerson(PW / 2 + (DISGUISES[i].previewDx || 0), PH * 0.56, Object.assign(disguiseOpts(i), {
+        scale: 3.1, moving: sel, phase: time * 13, idle: !sel,
+      }));
+      ctx = main;
+    });
+  }
+
+  function openDisguise() {
+    state = "select";
+    inCabin = false; camX = 0; shake = 0; particles = [];
+    player.x = START_X; player.y = ROAD_MID; player.moving = false;
+    buildEnemies();
+    releaseKeys();
+    setHud(false);
+    ["start-screen", "over-screen", "dialog"].forEach(function (id) { $(id).classList.add("hidden"); });
+    $("disguise-screen").classList.remove("hidden");
+    drawPreviews();
+    cards[disguiseIdx].el.focus({ preventScroll: true });
+  }
+
+  function setEndText(sub, title, text) {
+    $("over-sub").textContent = sub;
+    $("over-title").textContent = title;
+    $("over-distance").textContent = text;
+  }
+
+  function hitPlayer(src) {
+    if (player.invuln > 0) return;
+    player.lives--;
+    player.invuln = TUNE.invuln;
+    shake = 11;
+    spawnBurst(player.x, player.y - 8, "#e53935", 22);
+    spawnBurst(player.x, player.y - 8, "#fbc02d", 8);
+    flash(); sfx("hit");
+    if (player.lives <= 0) voice("explode-video"); else taunt();   // golpe: rodízio "faz o L" / "até teu pai" / "defende meu pai"
+    updateHearts();
+    if (player.lives <= 0) {
+      state = "over";
+      const pct = Math.max(0, Math.round((player.x - START_X) / (PLANE_X - START_X) * 100));
+      lastResult = { kind: src === "ghost" ? "ghost" : src === "const" ? "const" : "caught", pct: pct };
+      if (src === "const") setEndText("flagrante", "A Constituição te pegou", "Flávio percorreu " + pct + "% da ponte antes de ser alcançado pela Constituição.");
+      else if (src === "ghost") setEndText("assombração", "O fantasma te pegou", "Flávio percorreu " + pct + "% da ponte antes de ser assombrado.");
+      else setEndText("fim de linha", "Flávio foi capturado", "Flávio percorreu " + pct + "% da ponte antes de ser pego.");
+      $("toast").classList.remove("on");
+      setTimeout(function () { if (state === "over") $("over-screen").classList.remove("hidden"); }, 450);
+    }
+  }
+
+  /* ---------- cena do avião ---------- */
+  const NAME = "Comandante Janones";
+  const SCRIPT = [
+    { text: "Flávio, URGENTE!", urgent: true },
+    { text: "Já entrou no exército do LULA?", urgent: true,
+      choices: [{ label: "1. Já entrei!", next: 2 }, { label: "2. Ainda não...", next: 3 }] },
+    { text: "Ótimo... mas esse avião NÃO decola, Flávio. De jeito nenhum!", urgent: true, end: true },
+    { text: "Então esse avião NÃO decola, Flávio. De jeito nenhum!", urgent: true, end: true },
+  ];
+  let dlgIndex = 0, dlgChars = 0, dlgShown = 0;
+
+  function startCabin() {
+    state = "cabin"; inCabin = true;
+    voice("picanha");
+    $("toast").classList.remove("on");
+    releaseKeys();
+    setHud(false);
+    $("dialog").classList.remove("hidden");
+    dlgIndex = 0; startLine();
+  }
+  function startLine() {
+    dlgChars = 0; dlgShown = -1;
+    $("dlg-name").textContent = NAME;
+    $("dlg-text").textContent = "";
+    $("dlg-choices").innerHTML = "";
+    $("dlg-hint").textContent = "";
+    if (SCRIPT[dlgIndex].urgent) { sfx("alarm"); shake = Math.max(shake, 5); }
+  }
+  function dlgAdvance() {
+    const line = SCRIPT[dlgIndex];
+    if (dlgChars < line.text.length) { dlgChars = line.text.length; return; }
+    if (line.choices) return;
+    if (line.end) { startGrounded(); return; }
+    dlgIndex++; startLine();
+  }
+  function chooseOption(i) {
+    dlgIndex = SCRIPT[dlgIndex].choices[i].next;
+    startLine();
+  }
+  function updateCabin(dt) {
+    const line = SCRIPT[dlgIndex];
+    if (!line) return;
+    if (dlgChars < line.text.length) dlgChars = Math.min(line.text.length, dlgChars + dt * 42);
+    if (line.urgent) shake = Math.max(shake, 1.2);
+    const n = Math.floor(dlgChars);
+    if (n !== dlgShown) {
+      dlgShown = n;
+      $("dlg-text").textContent = line.text.slice(0, n);
+      if (n % 2 === 0 && n < line.text.length) sfx("blip");
+      if (n >= line.text.length) {
+        if (line.choices) {
+          const box = $("dlg-choices"); box.innerHTML = "";
+          line.choices.forEach(function (c, i) {
+            const b = document.createElement("button");
+            b.textContent = c.label;
+            b.addEventListener("click", function () { chooseOption(i); });
+            box.appendChild(b);
+          });
+        } else {
+          $("dlg-hint").textContent = coarseMQ.matches ? "toque para continuar ▸" : "espaço / enter ▸";
+        }
+      }
+    }
+  }
+  function startGrounded() {
+    state = "grounded"; groundedT = 0;
+    voice("mesmo-mundo");
+    $("dialog").classList.add("hidden");
+    sfx("fail");
+  }
+  function updateGrounded(dt) {
+    groundedT += dt;
+    if (groundedT < 1.6) shake = Math.max(shake, 4);
+    if (groundedT > 3.6) {
+      state = "over";
+      lastResult = { kind: "grounded", pct: 100 };
+      setEndText("decolagem negada", "Flávio não decolou",
+        "O avião não saiu do chão. O Brasil já sabe onde você está.");
+      $("over-screen").classList.remove("hidden");
+    }
+  }
+
+  /* ============================== PARTÍCULAS ============================== */
+  function spawnBurst(x, y, color, n) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * TAU, sp = 50 + Math.random() * 150;
+      particles.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.5 + Math.random() * 0.4, max: 0.9, color: color, r: 1.5 + Math.random() * 2.5, drag: 0.92 });
+    }
+  }
+  function spawnDust(x, y) {
+    particles.push({ x: x + (Math.random() - 0.5) * 6, y: y + 17, vx: -20 - Math.random() * 20, vy: (Math.random() - 0.5) * 12, life: 0.4, max: 0.4, color: "rgba(190,195,205,A)", r: 2 + Math.random() * 2, drag: 0.94, soft: true });
+  }
+
+  /* ============================== ATUALIZAÇÃO ============================== */
+  function update(dt) {
+    // jogador
+    let dx = 0, dy = 0;
+    if (keys.left) dx -= 1;
+    if (keys.right) dx += 1;
+    if (keys.up) dy -= 1;
+    if (keys.down) dy += 1;
+    if (dx && dy) { dx *= 0.7071; dy *= 0.7071; }
+    // o analógico tem prioridade quando está em uso: vetor proporcional com zona morta
+    if (joy.active) {
+      const jm = Math.hypot(joy.x, joy.y);
+      if (jm < JOY_DEAD) { dx = 0; dy = 0; }
+      else {
+        const t = Math.min(1, (jm - JOY_DEAD) / (1 - JOY_DEAD));   // proporcional só entre a zona morta e os 20px
+        dx = joy.x / jm * t; dy = joy.y / jm * t;
+      }
+    }
+    if (controls === "auto" && coarseMQ.matches) {
+      dx = TUNE.autoRun;                                   // corre sozinho
+      if (lane.active) {
+        const diff = lane.y - player.y;                    // vai até a altura do dedo, no máximo na velocidade do Flávio
+        dy = Math.abs(diff) < 2 ? 0 : Math.max(-1, Math.min(1, diff / (player.speed * dt)));
+      }
+    }
+    player.moving = !!(dx || dy);
+    if (player.moving) {
+      player.phase += dt * 13;
+      dustT -= dt;
+      if (dustT <= 0) { spawnDust(player.x, player.y); dustT = 0.09; }
+    }
+    player.x += dx * player.speed * dt;
+    player.y += dy * player.speed * dt;
+    player.y = Math.max(ROAD_TOP + player.r, Math.min(ROAD_BOTTOM - player.r, player.y));
+    player.x = Math.max(30, Math.min(WORLD_W - 30, player.x));
+
+    // cancela
+    gate.timer += dt;
+    const cycle = gate.openDur + gate.closedDur;
+    const wasOpen = gate.open;
+    gate.open = (gate.timer % cycle) >= gate.closedDur;
+    if (wasOpen !== gate.open && Math.abs(player.x - GATE_X) < 700) sfx("gate");
+    gate.arm += ((gate.open ? 0 : 1) - gate.arm) * Math.min(1, dt * 6);
+    if (gate.arm > 0.5 && player.x > GATE_X - 22 && player.x < GATE_X + 22) {
+      player.x = player.x < GATE_X ? GATE_X - 22 : GATE_X + 22;
+    }
+
+    if (player.invuln > 0) player.invuln -= dt;
+
+    // inimigos
+    for (const e of enemies) {
+      const dxp = player.x - e.x, dyp = player.y - e.y;
+      const dist = Math.hypot(dxp, dyp);
+      e.chasing = e.type === "red" && dist < e.chaseRange;
+
+      if (e.chasing) {
+        const a = Math.atan2(dyp, dxp);
+        const sp = Math.min(e.speed + TUNE.chaseBonus, player.speed * TUNE.chaseCap);
+        e.x += Math.cos(a) * sp * dt;
+        e.y += Math.sin(a) * sp * dt;
+        e.dir = Math.cos(a) >= 0 ? 1 : -1;
+      } else {
+        e.x += e.dir * e.speed * dt;
+        if (e.x <= e.minX) { e.x = e.minX; e.dir = 1; }
+        if (e.x >= e.maxX) { e.x = e.maxX; e.dir = -1; }
+        if (e.type === "prf") {
+          // PRF fecha o caminho: acompanha o Flávio na vertical quando ele chega perto
+          if (Math.abs(dxp) < TUNE.prfTrackX && Math.abs(dyp) < TUNE.prfTrackY) {
+            e.y += Math.sign(dyp) * Math.min(Math.abs(dyp), e.speed * TUNE.prfTrackSpeed * dt);
+          } else {
+            const back = e.baseY - e.y;
+            e.y += Math.sign(back) * Math.min(Math.abs(back), 45 * dt);
+          }
+        }
+      }
+      e.y = Math.max(ROAD_TOP + e.r, Math.min(ROAD_BOTTOM - e.r, e.y));
+      e.phase += dt * (e.chasing ? 14 : 9);
+
+      if (dist < player.r + e.r) hitPlayer();
+    }
+
+    // viaturas
+    for (const c of cars) {
+      c.x += c.dir * c.speed * dt;
+      if (c.x < c.minX) { c.x = c.minX; c.dir = 1; }
+      if (c.x > c.maxX) { c.x = c.maxX; c.dir = -1; }
+      const nx = Math.max(c.x - 38, Math.min(c.x + 38, player.x));
+      const ny = Math.max(c.y - 13, Math.min(c.y + 15, player.y));
+      if (Math.hypot(player.x - nx, player.y - ny) < player.r - 1) hitPlayer();
+    }
+
+    // Constituição: mesma pegada do fantasma, nasce em pontos fixos e corre atrás do Flávio
+    while (constNext < TUNE.consts && constNext < CONST_SPAWNS.length && player.x >= CONST_SPAWNS[constNext].x) {
+      spawnConst(CONST_SPAWNS[constNext], constNext);
+      constNext++;
+    }
+    for (const c of consts) {
+      c.age += dt;
+      c.alpha = Math.min(1, c.age / 1.0);
+      const cdx = player.x - c.x, cdy = player.y - c.y, cd = Math.hypot(cdx, cdy) || 1;
+      const turn = Math.min(1, TUNE.constTurn * dt);
+      c.vx += (cdx / cd * TUNE.constSpeed - c.vx) * turn;
+      c.vy += (cdy / cd * TUNE.constSpeed - c.vy) * turn;
+      c.x += c.vx * dt; c.y += c.vy * dt;
+      c.y = Math.max(ROAD_TOP - 6, Math.min(ROAD_BOTTOM + 6, c.y));
+      c.ph += dt * 14 * Math.min(1, Math.hypot(c.vx, c.vy) / 120);   // passo das perninhas
+      if (!c.taunted && c.alpha > 0.6 && cd < 140) { c.taunted = true; taunt(); }   // chegou no encalço: a outra provocação
+      if (c.alpha > 0.6 && cd < player.r + c.r) hitPlayer("const");   // enquanto aparece, não machuca
+      c.flap -= dt;
+      if (c.flap <= 0) {                                                // folhas soltas voando
+        c.flap = 0.16;
+        particles.push({ x: c.x + (Math.random() - 0.5) * 16, y: c.y - 12 + (Math.random() - 0.5) * 20, vx: -c.vx * 0.25 + (Math.random() - 0.5) * 30, vy: -18 - Math.random() * 20, life: 0.8, max: 0.8, color: "#f4f6f2", r: 1.3 + Math.random() * 1.3, drag: 0.96 });
+      }
+    }
+
+    // fantasmas do comunismo: nascem em pontos fixos e vão atrás do Flávio, atravessando tudo
+    while (ghostNext < TUNE.ghosts && ghostNext < GHOST_SPAWNS.length && player.x >= GHOST_SPAWNS[ghostNext].x) {
+      spawnGhost(GHOST_SPAWNS[ghostNext], ghostNext);
+      ghostNext++;
+    }
+    for (const g of ghosts) {
+      g.age += dt;
+      g.alpha = Math.min(1, g.age / 1.2);
+      const gdx = player.x - g.x, gdy = player.y - g.y, gd = Math.hypot(gdx, gdy) || 1;
+      const turn = Math.min(1, TUNE.ghostTurn * dt);
+      g.vx += (gdx / gd * TUNE.ghostSpeed - g.vx) * turn;
+      g.vy += (gdy / gd * TUNE.ghostSpeed - g.vy) * turn;
+      g.x += g.vx * dt; g.y += g.vy * dt;
+      g.y = Math.max(BRIDGE_TOP - 30, Math.min(BRIDGE_BOTTOM + 10, g.y));
+      if (g.alpha > 0.6 && gd < player.r + g.r) hitPlayer("ghost");   // enquanto aparece, não machuca
+      g.wisp -= dt;
+      if (g.wisp <= 0) {
+        g.wisp = 0.1;
+        particles.push({ x: g.x + (Math.random() - 0.5) * 24, y: g.y + 12, vx: -g.vx * 0.12, vy: -8 - Math.random() * 10, life: 0.7, max: 0.7, color: "#ff5a3a", r: 1.6 + Math.random() * 1.8, drag: 0.95 });
+      }
+    }
+    if (toastT > 0) { toastT -= dt; if (toastT <= 0) $("toast").classList.remove("on"); }
+
+    // vitória
+    if (state === "playing" && player.x >= PLANE_X - 40) startCabin();
+
+    // câmera
+    camX = Math.max(0, Math.min(WORLD_W - W, player.x - W / 2 + 60));
+
+    // HUD
+    const pct = Math.max(0, Math.min(100, (player.x - START_X) / (PLANE_X - 40 - START_X) * 100));
+    $("progress-fill").style.width = pct + "%";
+    $("prog-dot").style.left = pct + "%";
+    const hint = $("gate-hint");
+    const near = Math.abs(player.x - GATE_X) < 330;
+    if (near && !gateWarned && state === "playing") { gateWarned = true; voice("pessoal-urgente"); }
+    // cruzou a divisa para o Paraguai: "Ó, o passarinho cantando, que coisa bonita!"
+    if (!borderCheered && player.x >= BORDER_X && state === "playing") { borderCheered = true; voice("passarinho"); }
+    hint.classList.toggle("on", near);
+    hint.classList.toggle("closed", !gate.open);
+    hint.classList.toggle("open", gate.open);
+    hint.textContent = gate.open ? "✔ cancela aberta — passe!" : "⚠ cancela fechada — aguarde";
+  }
+
+  function updateParticles(dt) {
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      p.vx *= p.drag; p.vy *= p.drag;
+      p.life -= dt;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+  }
+
+  /* ============================== DESENHO: CENÁRIO ============================== */
+  function drawWater() {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "#0d2b3b"); g.addColorStop(0.5, "#0a2230"); g.addColorStop(1, "#07202b");
+    ctx.fillStyle = g; ctx.fillRect(camX - 5, 0, W + 10, H);
+
+    ctx.lineWidth = 1.4;
+    for (let y = 14; y < H; y += 34) {
+      ctx.strokeStyle = "rgba(130,190,215," + (0.05 + (y % 3) * 0.012) + ")";
+      ctx.beginPath();
+      for (let x = camX; x <= camX + W + 10; x += 10) {
+        const yy = y + Math.sin(x * 0.028 + time * 0.8 + y) * 2.6;
+        if (x === camX) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+      }
+      ctx.stroke();
+    }
+    // reflexo da lua
+    for (let i = 0; i < 9; i++) {
+      const rx = Math.floor(camX / 200) * 200 + i * 200 + 90;
+      const w = 60 + Math.sin(time * 0.7 + rx) * 18;
+      ctx.fillStyle = "rgba(190,215,235,.045)";
+      ctx.beginPath(); ctx.ellipse(rx, 70 + (rx % 3) * 120, w, 2.2, 0, 0, TAU); ctx.fill();
+    }
+  }
+
+  function drawLand() {
+    const vx0 = camX - 40, vx1 = camX + W + 40;
+    // margem esquerda (Foz do Iguaçu)
+    if (vx0 < 340) {
+      ctx.beginPath(); ctx.moveTo(-60, 0);
+      for (let y = 0; y <= H; y += 10) ctx.lineTo(shoreL(y), y);
+      ctx.lineTo(-60, H); ctx.closePath();
+      // areia
+      ctx.fillStyle = "#3d4a3a"; ctx.fill();
+      ctx.lineWidth = 7; ctx.strokeStyle = "rgba(205,190,140,.22)"; ctx.stroke();
+      ctx.save(); ctx.clip();
+      ctx.fillStyle = "#1b3624"; ctx.fillRect(-60, 0, 400, H);
+      ctx.fillStyle = "rgba(255,255,255,.03)";
+      for (let i = 0; i < 50; i++) ctx.fillRect((i * 37) % 340, (i * 53) % H, 2, 2);
+      ctx.restore();
+      // prédios
+      blocksL.forEach(function (b) {
+        ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fillRect(b.x + 6, b.y + 7, b.w, b.h);
+        const g = ctx.createLinearGradient(b.x, b.y, b.x + b.w, b.y);
+        g.addColorStop(0, "#4a4f5e"); g.addColorStop(1, "#383c49");
+        ctx.fillStyle = g; ctx.fillRect(b.x, b.y, b.w, b.h);
+        ctx.fillStyle = "#2c303b"; ctx.fillRect(b.x, b.y, b.w, 5);
+        b.win.forEach(function (w) {
+          ctx.fillStyle = w.on ? "rgba(255,214,120,.9)" : "rgba(10,12,20,.8)";
+          ctx.fillRect(b.x + w.x, b.y + w.y, 7, 8);
+        });
+      });
+    }
+    // margem direita (aeroporto)
+    if (vx1 > shoreR(0) - 50) {
+      ctx.beginPath(); ctx.moveTo(WORLD_W + 60, 0);
+      for (let y = 0; y <= H; y += 10) ctx.lineTo(shoreR(y), y);
+      ctx.lineTo(WORLD_W + 60, H); ctx.closePath();
+      ctx.fillStyle = "#3d4a3a"; ctx.fill();
+      ctx.lineWidth = 7; ctx.strokeStyle = "rgba(205,190,140,.22)"; ctx.stroke();
+      ctx.save(); ctx.clip();
+      ctx.fillStyle = "#1b3624"; ctx.fillRect(WORLD_W - 700, 0, 800, H);
+      // pátio de concreto
+      ctx.fillStyle = "#30353d"; ctx.fillRect(WORLD_W - 520, 70, 520, 80 + 0);
+      ctx.fillRect(WORLD_W - 520, BRIDGE_BOTTOM + 8, 520, 90);
+      ctx.strokeStyle = "rgba(251,192,45,.55)"; ctx.lineWidth = 3; ctx.setLineDash([22, 16]);
+      ctx.beginPath(); ctx.moveTo(WORLD_W - 520, 112); ctx.lineTo(WORLD_W, 112);
+      ctx.moveTo(WORLD_W - 520, BRIDGE_BOTTOM + 52); ctx.lineTo(WORLD_W, BRIDGE_BOTTOM + 52); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+      // hangar
+      const hx = WORLD_W - 470, hy = 8;
+      ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fillRect(hx + 8, hy + 8, 250, 62);
+      const hg = ctx.createLinearGradient(0, hy, 0, hy + 62);
+      hg.addColorStop(0, "#7d8792"); hg.addColorStop(1, "#535c66");
+      ctx.fillStyle = hg; ctx.fillRect(hx, hy, 250, 62);
+      ctx.strokeStyle = "rgba(0,0,0,.25)"; ctx.lineWidth = 1;
+      for (let i = 1; i < 14; i++) { ctx.beginPath(); ctx.moveTo(hx + i * 18, hy); ctx.lineTo(hx + i * 18, hy + 62); ctx.stroke(); }
+      ctx.fillStyle = "#c62828"; ctx.fillRect(hx + 90, hy + 36, 70, 26);
+      ctx.fillStyle = "#e8e6e3"; ctx.font = "bold 11px 'Courier New', monospace"; ctx.textAlign = "center";
+      ctx.fillText("AEROPORTO", hx + 125, hy + 52);
+      // torre
+      const tx = WORLD_W - 150;
+      ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fillRect(tx + 6, 14, 26, 50);
+      ctx.fillStyle = "#59616b"; ctx.fillRect(tx, 10, 26, 50);
+      ctx.fillStyle = "#9fd9ff"; ctx.fillRect(tx - 6, 2, 38, 14);
+      ctx.fillStyle = Math.sin(time * 4) > 0 ? "#ff3b30" : "#661410"; ctx.beginPath(); ctx.arc(tx + 13, 0, 3, 0, TAU); ctx.fill();
+      // caminhão-tanque
+      ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fillRect(WORLD_W - 300, BRIDGE_BOTTOM + 60, 70, 26);
+      fillRR(WORLD_W - 308, BRIDGE_BOTTOM + 52, 56, 24, 8, "#e8e6e3", OUT);
+      fillRR(WORLD_W - 252, BRIDGE_BOTTOM + 56, 22, 20, 4, "#1f3f9a", OUT);
+    }
+    // árvores
+    trees.forEach(function (t) {
+      if (t.x < vx0 - 30 || t.x > vx1 + 30) return;
+      ell(t.x + 5, t.y + 6, t.r, t.r * 0.75, "rgba(0,0,0,.3)");
+      ell(t.x, t.y, t.r, t.r, t.tone > 0.5 ? "#1f5a30" : "#1a4a28", "rgba(0,0,0,.35)");
+      ell(t.x - t.r * 0.3, t.y - t.r * 0.3, t.r * 0.55, t.r * 0.55, "rgba(120,200,120,.28)");
+    });
+  }
+
+  function drawFlag(x, y, w, h, kind) {
+    ctx.strokeStyle = "#cfd4da"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x, y + 20); ctx.lineTo(x, y - 2); ctx.stroke();
+    ell(x, y - 3, 2, 2, "#d8b232");
+    ctx.save();
+    ctx.translate(x, y);
+    const segs = 8;
+    for (let i = 0; i < segs; i++) {
+      const k0 = i / segs, k1 = (i + 1) / segs;
+      const w0 = Math.sin(time * 4 + k0 * 5) * 2.2 * k0, w1 = Math.sin(time * 4 + k1 * 5) * 2.2 * k1;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(k0 * w, w0); ctx.lineTo(k1 * w, w1); ctx.lineTo(k1 * w, h + w1); ctx.lineTo(k0 * w, h + w0); ctx.closePath();
+      ctx.clip();
+      if (kind === "br") {
+        ctx.fillStyle = "#1b8a3e"; ctx.fillRect(0, -4, w, h + 8);
+        ctx.fillStyle = "#f6d41a"; ctx.beginPath(); ctx.moveTo(w / 2, 1.5); ctx.lineTo(w - 3, h / 2); ctx.lineTo(w / 2, h - 1.5); ctx.lineTo(3, h / 2); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#1c3d8f"; ctx.beginPath(); ctx.arc(w / 2, h / 2, h * 0.24, 0, TAU); ctx.fill();
+      } else {
+        ctx.fillStyle = "#d52b1e"; ctx.fillRect(0, -4, w, h / 3 + 4);
+        ctx.fillStyle = "#f4f4f4"; ctx.fillRect(0, h / 3, w, h / 3);
+        ctx.fillStyle = "#0038a8"; ctx.fillRect(0, h * 2 / 3, w, h / 3 + 4);
+      }
+      ctx.fillStyle = i % 2 ? "rgba(0,0,0,.14)" : "rgba(255,255,255,.08)";
+      ctx.fillRect(k0 * w - 1, -4, w / segs + 2, h + 8);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function drawSign(x, y, w, text, sub, bg) {
+    ctx.fillStyle = "#1b1e23"; ctx.fillRect(x + 8, y + 30, 5, 22); ctx.fillRect(x + w - 13, y + 30, 5, 22);
+    ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fillRect(x + 5, y + 5, w, 32);
+    fillRR(x, y, w, 32, 3, bg, "#e8e6e3");
+    ctx.fillStyle = "#e8e6e3"; ctx.textAlign = "center";
+    ctx.font = "bold 12px 'Courier New', monospace"; ctx.fillText(text, x + w / 2, y + 14);
+    ctx.font = "9px 'Courier New', monospace"; ctx.fillStyle = "rgba(232,230,227,.8)"; ctx.fillText(sub, x + w / 2, y + 26);
+  }
+
+  function drawBridge() {
+    const vx0 = Math.floor(camX / 10) * 10 - 20, vx1 = camX + W + 20;
+
+    // sombra do tabuleiro na água e parede lateral
+    const sg = ctx.createLinearGradient(0, BRIDGE_BOTTOM + 26, 0, BRIDGE_BOTTOM + 62);
+    sg.addColorStop(0, "rgba(0,0,0,.5)"); sg.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = sg; ctx.fillRect(camX - 5, BRIDGE_BOTTOM + 26, W + 10, 36);
+    // pilares
+    piers.forEach(function (px) {
+      if (px < vx0 - 60 || px > vx1 + 60) return;
+      const pg = ctx.createLinearGradient(px - 18, 0, px + 18, 0);
+      pg.addColorStop(0, "#6c727c"); pg.addColorStop(0.55, "#4b515a"); pg.addColorStop(1, "#2f343b");
+      ctx.fillStyle = pg; ctx.fillRect(px - 18, BRIDGE_BOTTOM + 26, 36, 52);
+      const fy = BRIDGE_BOTTOM + 78;
+      ctx.strokeStyle = "rgba(220,240,250," + (0.3 + Math.sin(time * 2 + px) * 0.1) + ")"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(px, fy, 30 + Math.sin(time * 2 + px) * 3, 7, 0, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(px, fy, 44 + Math.sin(time * 1.6 + px) * 4, 10, 0, 0, TAU);
+      ctx.strokeStyle = "rgba(220,240,250,.12)"; ctx.stroke();
+    });
+    // parede lateral
+    const wg = ctx.createLinearGradient(0, BRIDGE_BOTTOM + 6, 0, BRIDGE_BOTTOM + 28);
+    wg.addColorStop(0, "#3b4048"); wg.addColorStop(1, "#1d2025");
+    ctx.fillStyle = wg; ctx.fillRect(vx0, BRIDGE_BOTTOM + 6, vx1 - vx0, 22);
+    ctx.fillStyle = "rgba(255,255,255,.12)"; ctx.fillRect(vx0, BRIDGE_BOTTOM + 8, vx1 - vx0, 1.5);
+    ctx.fillStyle = "rgba(0,0,0,.35)";
+    for (let x = Math.floor(vx0 / 110) * 110; x < vx1; x += 110) ctx.fillRect(x, BRIDGE_BOTTOM + 8, 2, 20);
+
+    // calçadas
+    const sw = ctx.createLinearGradient(0, BRIDGE_TOP, 0, ROAD_TOP);
+    sw.addColorStop(0, "#575c65"); sw.addColorStop(1, "#6a6f78");
+    ctx.fillStyle = sw; ctx.fillRect(vx0, BRIDGE_TOP, vx1 - vx0, ROAD_TOP - BRIDGE_TOP);
+    const sw2 = ctx.createLinearGradient(0, ROAD_BOTTOM, 0, BRIDGE_BOTTOM + 6);
+    sw2.addColorStop(0, "#6a6f78"); sw2.addColorStop(1, "#53585f");
+    ctx.fillStyle = sw2; ctx.fillRect(vx0, ROAD_BOTTOM, vx1 - vx0, BRIDGE_BOTTOM + 6 - ROAD_BOTTOM);
+    ctx.strokeStyle = "rgba(0,0,0,.2)"; ctx.lineWidth = 1;
+    for (let x = Math.floor(vx0 / 44) * 44; x < vx1; x += 44) {
+      ctx.beginPath(); ctx.moveTo(x, BRIDGE_TOP); ctx.lineTo(x, ROAD_TOP); ctx.moveTo(x, ROAD_BOTTOM); ctx.lineTo(x, BRIDGE_BOTTOM + 6); ctx.stroke();
+    }
+    // asfalto
+    ctx.fillStyle = asphalt; ctx.fillRect(vx0, ROAD_TOP, vx1 - vx0, ROAD_BOTTOM - ROAD_TOP);
+    const ag = ctx.createLinearGradient(0, ROAD_TOP, 0, ROAD_BOTTOM);
+    ag.addColorStop(0, "rgba(0,0,0,.22)"); ag.addColorStop(0.5, "rgba(255,255,255,.02)"); ag.addColorStop(1, "rgba(0,0,0,.22)");
+    ctx.fillStyle = ag; ctx.fillRect(vx0, ROAD_TOP, vx1 - vx0, ROAD_BOTTOM - ROAD_TOP);
+    // meio-fio
+    ctx.fillStyle = "#9097a1"; ctx.fillRect(vx0, ROAD_TOP - 3, vx1 - vx0, 3); ctx.fillRect(vx0, ROAD_BOTTOM, vx1 - vx0, 3);
+    ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.fillRect(vx0, ROAD_TOP, vx1 - vx0, 3); 
+
+    // faixas
+    ctx.fillStyle = "rgba(255,255,255,.42)";
+    ctx.fillRect(vx0, ROAD_TOP + 7, vx1 - vx0, 2); ctx.fillRect(vx0, ROAD_BOTTOM - 9, vx1 - vx0, 2);
+    ctx.fillStyle = "rgba(245,205,70,.7)";
+    for (let x = Math.floor(vx0 / 56) * 56; x < vx1; x += 56) ctx.fillRect(x, ROAD_MID - 1.5, 32, 3);
+    ctx.fillStyle = "rgba(255,255,255,.25)";
+    const ly = [ROAD_TOP + (ROAD_MID - ROAD_TOP) / 2 + 4, ROAD_MID + (ROAD_BOTTOM - ROAD_MID) / 2 - 4];
+    ly.forEach(function (y) { for (let x = Math.floor(vx0 / 70) * 70; x < vx1; x += 70) ctx.fillRect(x, y - 1, 22, 2); });
+    // setas
+    ctx.fillStyle = "rgba(255,255,255,.22)";
+    for (let x = 500; x < WORLD_W - 400; x += 650) {
+      if (x < vx0 - 60 || x > vx1) continue;
+      [ly[0], ly[1]].forEach(function (y) {
+        ctx.beginPath(); ctx.moveTo(x, y - 5); ctx.lineTo(x + 26, y - 5); ctx.lineTo(x + 26, y - 11); ctx.lineTo(x + 44, y); ctx.lineTo(x + 26, y + 11); ctx.lineTo(x + 26, y + 5); ctx.lineTo(x, y + 5); ctx.closePath(); ctx.fill();
+      });
+    }
+    // zebra + PARE no posto
+    ctx.fillStyle = "rgba(255,255,255,.55)";
+    for (let y = ROAD_TOP + 10; y < ROAD_BOTTOM - 12; y += 17) ctx.fillRect(GATE_X - 70, y, 26, 9);
+    ctx.save(); ctx.translate(GATE_X - 120, ROAD_MID); ctx.scale(1.4, 0.55);
+    ctx.fillStyle = "rgba(255,255,255,.5)"; ctx.font = "bold 30px Arial, sans-serif"; ctx.textAlign = "center"; ctx.fillText("PARE", 0, 10);
+    ctx.restore();
+    // linha de divisa
+    ctx.fillStyle = "rgba(255,255,255,.7)"; ctx.fillRect(BORDER_X - 3, ROAD_TOP, 6, ROAD_BOTTOM - ROAD_TOP);
+    ctx.fillStyle = "#1b8a3e"; ctx.fillRect(BORDER_X - 3, ROAD_TOP, 3, ROAD_BOTTOM - ROAD_TOP);
+    ctx.fillStyle = "#d52b1e"; ctx.fillRect(BORDER_X, ROAD_TOP, 3, ROAD_BOTTOM - ROAD_TOP);
+
+    // guarda-corpo (topo e base)
+    ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fillRect(vx0, BRIDGE_TOP - 6, vx1 - vx0, 4);
+    ctx.fillStyle = "#2b2f36"; ctx.fillRect(vx0, BRIDGE_TOP - 11, vx1 - vx0, 6);
+    ctx.fillStyle = "#4d535d"; ctx.fillRect(vx0, BRIDGE_TOP - 11, vx1 - vx0, 1.5);
+    ctx.fillStyle = "#2b2f36"; ctx.fillRect(vx0, BRIDGE_BOTTOM + 2, vx1 - vx0, 5);
+    ctx.fillStyle = "#4d535d"; ctx.fillRect(vx0, BRIDGE_BOTTOM + 2, vx1 - vx0, 1.5);
+    ctx.fillStyle = "#1d2026";
+    for (let x = Math.floor(vx0 / 70) * 70; x < vx1; x += 70) {
+      ctx.fillRect(x - 2, BRIDGE_TOP - 19, 4, 12); ctx.fillRect(x - 2, BRIDGE_BOTTOM + 2, 4, 10);
+    }
+
+    // postes de luz (haste + lâmpada)
+    lampsTop.concat(lampsBot).forEach(function (x, i) {
+      if (x < vx0 - 30 || x > vx1 + 30) return;
+      const top = i < lampsTop.length;
+      const by = top ? BRIDGE_TOP - 8 : BRIDGE_BOTTOM + 4;
+      ctx.fillStyle = "#14161b";
+      ctx.fillRect(x - 2, top ? by - 22 : by, 4, 22);
+      ctx.fillRect(x - 2, top ? by - 22 : by + 20, 14, 3);
+      ell(x + 12, top ? by - 20 : by + 21, 4, 2.4, "#fff2c2");
+    });
+
+    // placas e posto
+    drawSign(150, BRIDGE_TOP - 60, 168, "BRASIL", "FOZ DO IGUAÇU", "#0f4a29");
+    drawSign(WORLD_W - 700, BRIDGE_TOP - 60, 190, "PARAGUAI", "CIUDAD DEL ESTE", "#7a1f1f");
+    drawSign(BORDER_X - 150, BRIDGE_TOP - 60, 120, "FRONTEIRA", "BR ⟷ PY", "#1c2f66");
+    drawFlag(BORDER_X - 12, BRIDGE_TOP - 48 - 0, 30, 20, "br");
+    drawFlag(BORDER_X + 32, BRIDGE_TOP - 48, 30, 20, "py");
+  }
+
+  function drawGate() {
+    const x = gate.x;
+    if (x < camX - 220 || x > camX + W + 220) return;
+
+    // cabine
+    ctx.fillStyle = "rgba(0,0,0,.4)"; ctx.fillRect(x - 58, BRIDGE_TOP - 50, 66, 52);
+    const bg = ctx.createLinearGradient(0, BRIDGE_TOP - 56, 0, BRIDGE_TOP);
+    bg.addColorStop(0, "#3e4550"); bg.addColorStop(1, "#262b33");
+    fillRR(x - 62, BRIDGE_TOP - 56, 66, 50, 4, bg, "rgba(0,0,0,.5)");
+    fillRR(x - 56, BRIDGE_TOP - 44, 54, 20, 2, "#7fc4ea", "rgba(0,0,0,.5)");
+    ctx.fillStyle = "rgba(255,255,255,.25)"; ctx.beginPath(); ctx.moveTo(x - 50, BRIDGE_TOP - 44); ctx.lineTo(x - 38, BRIDGE_TOP - 44); ctx.lineTo(x - 48, BRIDGE_TOP - 24); ctx.lineTo(x - 56, BRIDGE_TOP - 24); ctx.closePath(); ctx.fill();
+    // policial dentro
+    ell(x - 28, BRIDGE_TOP - 32, 5, 5, "#e0a97e", OUT);
+    fillRR(x - 33, BRIDGE_TOP - 28, 10, 5, 2, "#1f2f52");
+    fillRR(x - 34, BRIDGE_TOP - 38.5, 12, 4.5, 2, "#1f2f52");
+    // letreiro
+    fillRR(x - 62, BRIDGE_TOP - 70, 66, 15, 2, "#0f2a5c", "#e8e6e3");
+    ctx.fillStyle = "#e8e6e3"; ctx.font = "bold 7px 'Courier New', monospace"; ctx.textAlign = "center";
+    ctx.fillText("POLÍCIA FEDERAL", x - 29, BRIDGE_TOP - 59.5);
+    // luz de status
+    const col = gate.open ? "#44e08a" : "#ff3b30";
+    ell(x - 4, BRIDGE_TOP - 52, 3.4, 3.4, col);
+    ctx.globalCompositeOperation = "lighter"; glow(x - 4, BRIDGE_TOP - 52, 26, gate.open ? "rgba(68,224,138,A)" : "rgba(255,59,48,A)", 0.45); ctx.globalCompositeOperation = "source-over";
+
+    // cones
+    [[x - 48, ROAD_TOP + 3], [x + 40, ROAD_TOP + 3], [x - 48, ROAD_BOTTOM - 3], [x + 40, ROAD_BOTTOM - 3]].forEach(function (c) {
+      ell(c[0], c[1] + 5, 7, 3, "rgba(0,0,0,.35)");
+      ctx.fillStyle = "#f4511e"; ctx.beginPath(); ctx.moveTo(c[0] - 5, c[1] + 4); ctx.lineTo(c[0], c[1] - 9); ctx.lineTo(c[0] + 5, c[1] + 4); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.fillRect(c[0] - 3, c[1] - 3, 6, 2.4);
+    });
+
+    // pivô e cancela articulada
+    ell(x, ROAD_TOP - 6, 8, 8, "#14161b", "#555");
+    const L = ROAD_BOTTOM - ROAD_TOP + 8;
+    const ang = -(1 - gate.arm) * Math.PI * 0.5;   // fechada: aponta para baixo; aberta: gira para a direita
+    ctx.save(); ctx.translate(x, ROAD_TOP - 6); ctx.rotate(ang);
+    ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fillRect(-1, 3, 9, L);
+    ctx.fillStyle = "#e8e6e3"; ctx.fillRect(-4, 0, 8, L);
+    ctx.fillStyle = "#d32f2f";
+    for (let i = 0; i < L; i += 26) ctx.fillRect(-4, i, 8, 13);
+    ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.fillRect(1, 0, 3, L);
+    ell(0, L, 3.2, 3.2, gate.open ? "#44e08a" : "#ff3b30");
+    ctx.restore();
+    if (gate.arm > 0.7) { ctx.fillStyle = "rgba(255,40,40,.08)"; ctx.fillRect(x - 70, ROAD_TOP, 140, ROAD_BOTTOM - ROAD_TOP); }
+  }
+
+  function drawPlane() {
+    const px = PLANE_X, cy = ROAD_MID;
+    if (px + 320 < camX || px - 320 > camX + W) return;
+
+    // setas de embarque
+    for (let i = 0; i < 6; i++) {
+      const ax = px - 330 + i * 44 + (time * 40) % 44;
+      ctx.fillStyle = "rgba(251,192,45," + (0.1 + 0.4 * (ax - (px - 330)) / 264) + ")";
+      ctx.beginPath(); ctx.moveTo(ax, cy - 12); ctx.lineTo(ax + 14, cy); ctx.lineTo(ax, cy + 12); ctx.lineTo(ax + 6, cy); ctx.closePath(); ctx.fill();
+    }
+
+    ctx.save(); ctx.translate(px, cy);
+
+    function body(alpha, ox, oy, flat) {
+      ctx.save(); ctx.translate(ox, oy);
+      // asas
+      ctx.fillStyle = flat || "#cfd6de";
+      ctx.beginPath(); ctx.moveTo(92, -8); ctx.lineTo(178, -108); ctx.lineTo(206, -108); ctx.lineTo(186, -8); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(92, 8); ctx.lineTo(178, 108); ctx.lineTo(206, 108); ctx.lineTo(186, 8); ctx.closePath(); ctx.fill();
+      // estabilizadores
+      ctx.beginPath(); ctx.moveTo(252, -6); ctx.lineTo(288, -46); ctx.lineTo(304, -46); ctx.lineTo(296, -6); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(252, 6); ctx.lineTo(288, 46); ctx.lineTo(304, 46); ctx.lineTo(296, 6); ctx.closePath(); ctx.fill();
+      // fuselagem
+      ctx.fillStyle = flat || "#e9edf2";
+      ctx.beginPath();
+      ctx.moveTo(0, 0); ctx.bezierCurveTo(0, -17, 36, -23, 74, -24); ctx.lineTo(250, -15); ctx.quadraticCurveTo(310, -7, 312, 0);
+      ctx.quadraticCurveTo(310, 7, 250, 15); ctx.lineTo(74, 24); ctx.bezierCurveTo(36, 23, 0, 17, 0, 0); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+    body(1, 12, 14, "rgba(0,0,0,.30)");   // sombra
+    body(1, 0, 0);
+
+    // motores
+    [[-1], [1]].forEach(function (s) {
+      const ey = s[0] * 62;
+      fillRR(108, ey - 9, 46, 18, 9, "#aab2bc", OUT);
+      fillRR(108, ey - 9, 12, 18, 6, "#3c424b");
+      ctx.fillStyle = "rgba(255,255,255,.3)"; ctx.fillRect(122, ey - 7, 28, 2.5);
+    });
+    // faixas da pintura
+    ctx.fillStyle = "#1b8a3e"; ctx.beginPath(); ctx.moveTo(34, -11); ctx.lineTo(252, -8); ctx.lineTo(252, -5); ctx.lineTo(34, -8); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#fbc02d"; ctx.beginPath(); ctx.moveTo(34, -6.5); ctx.lineTo(252, -4); ctx.lineTo(252, -1.6); ctx.lineTo(34, -4.2); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#1c3d8f"; ctx.fillRect(34, 8, 218, 2.2);
+    // matrícula, na banda branca entre a faixa dourada e a linha azul
+    ctx.fillStyle = "#1c3d8f"; ctx.font = "bold 8px 'Courier New', monospace"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+    ctx.fillText("LV-JQW", 214, 6.2);
+    // cabine
+    ctx.fillStyle = "#16233a";
+    ctx.beginPath(); ctx.moveTo(7, 0); ctx.lineTo(11, -9); ctx.lineTo(27, -12); ctx.lineTo(27, 12); ctx.lineTo(11, 9); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "rgba(140,200,255,.35)"; ctx.beginPath(); ctx.moveTo(12, -7); ctx.lineTo(26, -10); ctx.lineTo(26, -4); ctx.lineTo(13, -3); ctx.closePath(); ctx.fill();
+    // porta + sombra do casco
+    fillRR(36, 16, 14, 4, 1.4, "#9aa2ad", OUT);
+    ctx.fillStyle = "rgba(0,0,0,.08)"; ctx.fillRect(40, 0, 210, 22);
+    // luzes de navegação
+    const blink = Math.sin(time * 6) > 0.2;
+    ell(206, -108, 3, 3, "#ff3b30"); ell(206, 108, 3, 3, "#44e08a");
+    ell(150, 0, 2.6, 2.6, blink ? "#ff3b30" : "#5a1a16");
+    ctx.globalCompositeOperation = "lighter";
+    glow(206, -108, 24, "rgba(255,59,48,A)", 0.5); glow(206, 108, 24, "rgba(68,224,138,A)", 0.5);
+    if (blink) glow(150, 0, 30, "rgba(255,59,48,A)", 0.5);
+    ctx.globalCompositeOperation = "source-over";
+
+    // tapete vermelho e escada
+    ctx.fillStyle = "#a31622"; ctx.fillRect(-130, -9, 130, 18);
+    ctx.fillStyle = "rgba(255,255,255,.2)"; ctx.fillRect(-130, -9, 130, 1.5); ctx.fillRect(-130, 7.5, 130, 1.5);
+    ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fillRect(-52, -14, 56, 34);
+    fillRR(-56, -18, 56, 36, 2, "#9da4ae", "rgba(0,0,0,.5)");
+    ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = 1.5;
+    for (let i = 1; i < 6; i++) { ctx.beginPath(); ctx.moveTo(-56 + i * 9.3, -18); ctx.lineTo(-56 + i * 9.3, 18); ctx.stroke(); }
+    ctx.strokeStyle = "#fbc02d"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-56, -18); ctx.lineTo(0, -18); ctx.moveTo(-56, 18); ctx.lineTo(0, 18); ctx.stroke();
+    ctx.restore();
+
+    // aura dourada na escada
+    ctx.globalCompositeOperation = "lighter";
+    glow(px - 30, cy, 120, "rgba(251,192,45,A)", 0.22 + Math.sin(time * 3) * 0.06);
+    ctx.globalCompositeOperation = "source-over";
+  }
+
+  function drawLights() {
+    // piscinas de luz dos postes (sobre o cenário, antes das entidades)
+    ctx.globalCompositeOperation = "lighter";
+    lampsTop.forEach(function (x) {
+      const lx = x + 12;
+      if (lx < camX - 150 || lx > camX + W + 150) return;
+      glow(lx, ROAD_TOP + 26, 150, "rgba(255,196,110,A)", 0.24);
+    });
+    lampsBot.forEach(function (x) {
+      const lx = x + 12;
+      if (lx < camX - 150 || lx > camX + W + 150) return;
+      glow(lx, ROAD_BOTTOM - 22, 150, "rgba(255,196,110,A)", 0.22);
+      // reflexo na água
+      glow(lx, BRIDGE_BOTTOM + 66, 60, "rgba(255,196,110,A)", 0.12);
+    });
+    ctx.globalCompositeOperation = "source-over";
+  }
+
+  /* ============================== DESENHO: ENTIDADES ============================== */
+  function drawCar(c) {
+    const fa = Math.floor(time * 5 + c.ph) % 2 === 0;
+    ctx.save(); ctx.translate(c.x, c.y);
+    // brilho da sirene no asfalto
+    ctx.globalCompositeOperation = "lighter";
+    glow(0, 4, 90, fa ? "rgba(255,40,40,A)" : "rgba(40,100,255,A)", 0.34);
+    ctx.globalCompositeOperation = "source-over";
+    if (c.dir < 0) ctx.scale(-1, 1);
+
+    // farol
+    const hg = ctx.createLinearGradient(40, 0, 150, 0);
+    hg.addColorStop(0, "rgba(255,244,190,.34)"); hg.addColorStop(1, "rgba(255,244,190,0)");
+    ctx.fillStyle = hg;
+    ctx.beginPath(); ctx.moveTo(40, 2); ctx.lineTo(150, -26); ctx.lineTo(150, 34); ctx.lineTo(40, 8); ctx.closePath(); ctx.fill();
+
+    ell(0, 17, 43, 7, "rgba(0,0,0,.42)");
+    [-25, 25].forEach(function (wx) { ell(wx, 13, 7.6, 7.6, "#101010", OUT); ell(wx, 13, 3.2, 3.2, "#9aa1aa"); });
+    fillRR(-40, -4, 80, 19, 6, "#f2f4f7", OUT);
+    ctx.save(); rr(-40, -4, 80, 19, 6); ctx.clip();
+    ctx.fillStyle = "#1f3f9a"; ctx.fillRect(-40, 5, 80, 5);
+    ctx.fillStyle = "#f2b705"; ctx.fillRect(-40, 10.4, 80, 1.6);
+    ctx.fillStyle = "rgba(0,0,0,.12)"; ctx.fillRect(-40, 12, 80, 4);
+    ctx.restore();
+    // cabine
+    ctx.fillStyle = "#f2f4f7"; ctx.beginPath(); ctx.moveTo(-25, -4); ctx.lineTo(-16, -17); ctx.lineTo(15, -17); ctx.lineTo(27, -4); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = OUT; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = "#1c2b47";
+    ctx.beginPath(); ctx.moveTo(-20, -5); ctx.lineTo(-13.5, -15); ctx.lineTo(-1.5, -15); ctx.lineTo(-1.5, -5); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(1.5, -5); ctx.lineTo(1.5, -15); ctx.lineTo(13, -15); ctx.lineTo(22, -5); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.22)"; ctx.beginPath(); ctx.moveTo(-9, -15); ctx.lineTo(-4, -15); ctx.lineTo(-8, -5); ctx.lineTo(-13, -5); ctx.closePath(); ctx.fill();
+    // barra de luz
+    fillRR(-9, -21, 18, 4.6, 2, "#1a1a1e");
+    fillRR(-8, -20.4, 8, 3.4, 1.5, fa ? "#ff3b30" : "#6a1a16");
+    fillRR(0, -20.4, 8, 3.4, 1.5, fa ? "#173a7a" : "#3b82ff");
+    // faróis, lanterna e texto
+    fillRR(36, -1, 4.6, 4.4, 1.2, "#fff0b8"); fillRR(-40.6, -1, 3.4, 4.4, 1, "#ff3030");
+    ctx.save(); ctx.translate(5, 3.4); ctx.scale(c.dir < 0 ? -1 : 1, 1);
+    ctx.fillStyle = "#1f3f9a"; ctx.font = "bold 7px Arial, sans-serif"; ctx.textAlign = "center"; ctx.fillText("PRF", 0, 0); ctx.restore();
+    ctx.restore();
+  }
+
+  function drawEntities() {
+    const list = [];
+    enemies.forEach(function (e) { list.push({ y: e.y + 19, k: "e", o: e }); });
+    cars.forEach(function (c) { list.push({ y: c.y + 17, k: "c", o: c }); });
+    list.push({ y: player.y + 19, k: "p", o: player });
+    list.sort(function (a, b) { return a.y - b.y; });
+
+    list.forEach(function (it) {
+      const o = it.o;
+      if (o.x < camX - 140 || o.x > camX + W + 140) return;
+      if (it.k === "c") { drawCar(o); return; }
+      if (it.k === "p") {
+        if (player.invuln > 0 && Math.floor(time * 12) % 2 === 0) ctx.globalAlpha = 0.35;
+        drawPerson(player.x, player.y, playerOpts());
+        ctx.globalAlpha = 1;
+        // etiqueta
+        const by = player.y - 40 + Math.sin(time * 4) * 1.5;
+        ctx.fillStyle = "rgba(0,0,0,.55)"; fillRR(player.x - 26, by - 11, 52, 14, 7, "rgba(0,0,0,.6)");
+        ctx.fillStyle = "#fbc02d"; ctx.font = "bold 9px 'Courier New', monospace"; ctx.textAlign = "center"; ctx.fillText("FLÁVIO", player.x, by - 1);
+        ctx.fillStyle = "#fbc02d"; ctx.beginPath(); ctx.moveTo(player.x - 4, by + 3); ctx.lineTo(player.x + 4, by + 3); ctx.lineTo(player.x, by + 7); ctx.closePath(); ctx.fill();
+        return;
+      }
+      if (o.type === "prf") {
+        drawPerson(o.x, o.y, {
+          hair: o.hair, skin: o.skin, shirt: "#22345c", pants: "#16213c", shoes: "#0c0c0c",
+          hat: "cap", hatColor: "#1d2c50", hatBadge: true, vest: true, belt: true, badge: true, radio: true,
+          shades: o.shades, angry: true, phase: o.phase, moving: true,
+        });
+      } else {
+        const opt = {
+          hair: o.hair, skin: o.skin, shirt: "#d32f2f", pants: pickPants(o), shoes: "#141414",
+          flag: true, flagPhase: time * 6 + o.phase, angry: true, beard: o.beard ? o.hair : null,
+          phase: o.phase, moving: true, talk: o.chasing,
+        };
+        if (o.cap) { opt.hat = "cap"; opt.hatColor = "#b71c1c"; opt.hatBrim = "#7f1212"; }
+        drawPerson(o.x, o.y, opt);
+        if (o.chasing) {
+          ctx.fillStyle = "#ff5252"; ctx.font = "bold 14px 'Courier New', monospace"; ctx.textAlign = "center";
+          ctx.fillText("!", o.x, o.y - 60 + Math.sin(time * 14) * 1.5);
+        }
+      }
+    });
+    ghosts.forEach(function (g) { if (g.x > camX - 120 && g.x < camX + W + 120) drawGhost(g); });
+    consts.forEach(function (c) { if (c.x > camX - 120 && c.x < camX + W + 120) drawConst(c); });
+  }
+  function pickPants(o) { return o.skin === SKINS[0] || o.skin === SKINS[2] ? "#2c3b5a" : "#262a31"; }
+
+  /* ---------- fantasma do comunismo ---------- */
+  // lençol vermelho com foice e martelo, olhos ovais e boca em "O"
+  const GH = [   // metade direita do contorno (Béziers a partir de (0,-37)); a esquerda é o espelho
+    [7, -37, 12.5, -31, 12.5, -22],
+    [12.5, -18, 11.6, -16, 11.6, -13.6],
+    [14.5, -18, 18, -22.5, 23, -21.5],
+    [28, -20.5, 30.5, -15, 29.5, -8],
+    [28.5, -1, 25, 5, 25.5, 12],
+    [26, 17, 29, 21, 28.5, 22],
+  ];
+  function ghostBody(wv) {
+    ctx.beginPath();
+    ctx.moveTo(0, -37);
+    GH.forEach(function (c) { ctx.bezierCurveTo(c[0], c[1], c[2], c[3], c[4], c[5]); });
+    const n = 6, st = -57 / n;   // barra ondulada
+    for (let i = 0; i < n; i++) {
+      const xa = 28.5 + st * i, xb = xa + st;
+      ctx.quadraticCurveTo((xa + xb) / 2, 28.5 + Math.sin(wv + i * 1.4) * 2.6, xb, 22 + Math.sin(wv + (i + 1) * 1.4) * 1.2);
+    }
+    for (let i = GH.length - 1; i >= 0; i--) {
+      const c = GH[i], pv = i > 0 ? GH[i - 1] : null;
+      ctx.bezierCurveTo(-c[2], c[3], -c[0], c[1], pv ? -pv[4] : 0, pv ? pv[5] : -37);
+    }
+    ctx.closePath();
+  }
+  function drawHammerSickle(cx, cy, k) {
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(k, k);
+    const Y = "#ffe21f", D = "rgba(110,70,0,.7)";
+    ctx.lineCap = "round";
+    ctx.strokeStyle = D; ctx.lineWidth = 3.8; ctx.beginPath(); ctx.moveTo(-8.4, 8.4); ctx.lineTo(4, -4); ctx.stroke();   // cabo do martelo
+    ctx.strokeStyle = Y; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(-8.4, 8.4); ctx.lineTo(4, -4); ctx.stroke();
+    ctx.save(); ctx.translate(5.2, -5.2); ctx.rotate(0.8);                                                                // cabeça do martelo
+    ctx.fillStyle = Y; ctx.strokeStyle = D; ctx.lineWidth = 0.8; ctx.fillRect(-5.6, -2.3, 11.2, 4.6); ctx.strokeRect(-5.6, -2.3, 11.2, 4.6);
+    ctx.restore();
+    ctx.fillStyle = Y; ctx.strokeStyle = D; ctx.lineWidth = 0.8;                                                           // foice
+    ctx.beginPath();
+    ctx.moveTo(-0.6, -10.5);
+    ctx.bezierCurveTo(-12.5, -5, -11, 8.5, 2.2, 8.4);
+    ctx.lineTo(9, 9.4); ctx.lineTo(9.2, 6.2); ctx.lineTo(3.2, 5.4);
+    ctx.bezierCurveTo(-5.4, 5, -6.6, -3.4, -0.6, -10.5);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+  function drawGhost(g) {
+    const t = time, bob = Math.sin(t * 3.1 + g.ph) * 3, wv = t * 5 + g.ph;
+    ctx.save();
+    ctx.globalAlpha = g.alpha * 0.55;
+    ell(g.x, g.y + 27, 21 - bob * 0.4, 5, "rgba(0,0,0,.4)");                    // sombra no chão
+    ctx.translate(g.x, g.y - 7 + bob);
+    ctx.globalAlpha = g.alpha;
+    glow(0, -4, 66, "rgba(255,50,20,A)", 0.4);
+    ctx.rotate(Math.max(-0.12, Math.min(0.12, g.vx / 900)));                     // inclina para onde vai
+    ghostBody(wv);
+    const fg = ctx.createLinearGradient(-29, 0, 29, 0);
+    fg.addColorStop(0, "#ff5a38"); fg.addColorStop(0.45, "#ee3a20"); fg.addColorStop(1, "#b5200f");
+    ctx.fillStyle = fg; ctx.fill();
+    ctx.strokeStyle = "rgba(70,8,2,.6)"; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.save();                                                                   // dobras do lençol
+    ghostBody(wv); ctx.clip();
+    [-17, -9, 0, 9, 17].forEach(function (fx, i) {
+      ctx.strokeStyle = "rgba(90,10,4,.24)"; ctx.lineWidth = 1.7;
+      ctx.beginPath(); ctx.moveTo(fx * 0.8, 2); ctx.quadraticCurveTo(fx + Math.sin(t * 2 + i) * 0.8, 14, fx * 1.25, 27); ctx.stroke();
+      ctx.strokeStyle = "rgba(255,200,170,.14)"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(fx * 0.8 + 2, 2); ctx.quadraticCurveTo(fx + 2 + Math.sin(t * 2 + i) * 0.8, 14, fx * 1.25 + 2, 27); ctx.stroke();
+    });
+    ctx.fillStyle = "rgba(255,255,255,.2)"; ctx.beginPath(); ctx.ellipse(-4.5, -30, 3, 5.2, 0.45, 0, TAU); ctx.fill();
+    ctx.restore();
+    ell(-5.6, -24, 3.1, 4.7, "#4a0803"); ell(5.6, -24, 3.1, 4.7, "#4a0803");     // olhos
+    ell(-5.6, -22.8, 1.9, 3.1, "#1d0200"); ell(5.6, -22.8, 1.9, 3.1, "#1d0200");
+    const mo = 1 + Math.sin(t * 4 + g.ph) * 0.12;                                 // boca em "O" (lamento)
+    ctx.fillStyle = "#4a0803"; ctx.beginPath();
+    ctx.moveTo(-4.4, -15); ctx.quadraticCurveTo(0, -17.2, 4.4, -15);
+    ctx.lineTo(3.4, -15 + 8.2 * mo); ctx.quadraticCurveTo(0, -15 + 10 * mo, -3.4, -15 + 8.2 * mo);
+    ctx.closePath(); ctx.fill();
+    drawHammerSickle(0, 6, 1.12);
+    ctx.restore();
+  }
+
+  // a Constituição: o livro verde do Senado (faixa branca do título, triângulo amarelo e arco azul da bandeira)
+  // com cara brava, bracinhos e perninhas correndo
+  function drawConst(c) {
+    const sp = Math.min(1, Math.hypot(c.vx, c.vy) / 120);
+    const sw = Math.sin(c.ph) * sp, bob = Math.abs(Math.cos(c.ph)) * 1.6 * sp;
+    const look = c.vx > 0 ? 1 : -1;
+    ctx.save();
+    ctx.globalAlpha = c.alpha * 0.55;
+    ell(c.x, c.y + 18, 17, 4.5, "rgba(0,0,0,.4)");                                  // sombra no chão
+    ctx.globalAlpha = c.alpha;
+    ctx.translate(c.x, c.y - bob);
+    glow(0, -12, 52, "rgba(0,200,90,A)", 0.28);
+    ctx.rotate(Math.max(-0.16, Math.min(0.16, c.vx / 700)));                        // inclina para onde corre
+    const lL = 10 + sw * 2.5, lR = 10 - sw * 2.5;                                    // perninhas e sapatos
+    fillRR(-7, 5, 5.5, lL, 2, "#1d2b1f", OUT);
+    fillRR(1.5, 5, 5.5, lR, 2, "#1d2b1f", OUT);
+    fillRR(-8.5, 5 + lL - 1.5, 8, 4, 2, "#111", OUT);
+    fillRR(0.5, 5 + lR - 1.5, 8, 4, 2, "#111", OUT);
+    ctx.strokeStyle = "#1d2b1f"; ctx.lineWidth = 3.2; ctx.lineCap = "round";        // bracinhos balançando
+    ctx.beginPath(); ctx.moveTo(-15, -16); ctx.lineTo(-21, -7 + sw * 5); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(15, -16); ctx.lineTo(21, -7 - sw * 5); ctx.stroke();
+    ell(-21.5, -7 + sw * 5, 2.7, 2.7, "#f1d9b5", OUT); ell(21.5, -7 - sw * 5, 2.7, 2.7, "#f1d9b5", OUT);
+    fillRR(-13, -36, 30, 42, 1.5, "#e9ebe6", OUT);                                  // miolo de páginas
+    fillRR(-16, -38, 30, 42, 1.5, "#009c3b", OUT);                                  // capa verde
+    ctx.fillStyle = "rgba(0,0,0,.2)"; ctx.fillRect(-16, -38, 3, 42);                // lombada
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(-13, -38, 27, 12.5);                    // faixa branca do título
+    ell(-9.5, -34.6, 1.7, 1.7, "#2e7d32");                                          // brasão (bem pequeno)
+    ctx.fillStyle = "#009c3b"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+    ctx.font = "bold 4.2px Arial, Helvetica, sans-serif"; ctx.fillText("CONSTITUIÇÃO", 0.8, -27.4);
+    ctx.font = "2px Arial, Helvetica, sans-serif"; ctx.fillStyle = "#2e7d32"; ctx.fillText("da República Federativa do Brasil", 0.8, -25.3);
+    ctx.save(); ctx.beginPath(); ctx.rect(-13, -25.5, 27, 29.5); ctx.clip();        // motivo da bandeira, recortado na capa
+    ctx.fillStyle = "#ffdf00"; ctx.beginPath(); ctx.moveTo(4, -14); ctx.lineTo(16, 4); ctx.lineTo(-9, 4); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#2f7cf6"; ctx.beginPath(); ctx.arc(6, 8.5, 7, 0, TAU); ctx.fill();
+    ctx.restore();
+    ell(-6, -19, 3, 3.4, "#fff", OUT); ell(5, -19, 3, 3.4, "#fff", OUT);            // olhos bravos
+    ell(-6 + look * 0.8, -18.6, 1.5, 1.8, "#141414"); ell(5 + look * 0.8, -18.6, 1.5, 1.8, "#141414");
+    ctx.strokeStyle = "#0b3d1c"; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(-9.5, -24.2); ctx.lineTo(-3, -22); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(8.5, -24.2); ctx.lineTo(2, -22); ctx.stroke();
+    fillRR(-5.5, -12.5, 10.5, 4.5, 2, "#1b0d0a", "rgba(0,0,0,.5)");                 // boca com dentes
+    ctx.fillStyle = "#fff"; ctx.fillRect(-4.2, -12, 2.4, 1.6); ctx.fillRect(-0.9, -12, 2.4, 1.6); ctx.fillRect(2.4, -12, 1.8, 1.6);
+    ctx.restore();
+  }
+
+  function drawParticles() {
+    particles.forEach(function (p) {
+      const a = Math.max(0, p.life / p.max);
+      ctx.globalAlpha = p.soft ? a * 0.5 : a;
+      ctx.fillStyle = p.soft ? "rgb(190,195,205)" : p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (p.soft ? 2 - a : 1), 0, TAU); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+  }
+
+  /* ============================== DESENHO: CABINE ============================== */
+  function drawCabin() {
+    const t = time;
+    const fast = 1, lift = 0;
+    const alarm = state === "cabin" ? !!(SCRIPT[dlgIndex] && SCRIPT[dlgIndex].urgent) : state === "grounded";
+
+    // céu
+    const sky = ctx.createLinearGradient(0, 0, 0, 340);
+    sky.addColorStop(0, "#070a22"); sky.addColorStop(0.5, "#291d5c"); sky.addColorStop(0.82, "#bb4568"); sky.addColorStop(1, "#f59a4a");
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, 340);
+    stars.forEach(function (s) {
+      ctx.fillStyle = "rgba(255,255,255," + (0.35 + 0.4 * Math.sin(t * 2 + s.p)) + ")";
+      ctx.fillRect(s.x, s.y, s.s, s.s);
+    });
+    // sol baixo
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, 340); ctx.clip();
+    const sy = 330 + lift * 90;
+    glow(W / 2, sy, 230, "rgba(255,170,90,A)", 0.55);
+    ell(W / 2, sy, 54, 54, "#ffd08a");
+    // nuvens
+    for (let i = 0; i < 9; i++) {
+      const cx = ((i * 190 - t * 24 * fast) % (W + 340) + (W + 340)) % (W + 340) - 170;
+      const cy = 230 + (i % 3) * 36 + lift * 70;
+      const a = 0.22 + (i % 3) * 0.08;
+      ctx.fillStyle = "rgba(255,170,190," + a + ")";
+      ctx.beginPath(); ctx.ellipse(cx, cy, 90, 15, 0, 0, TAU); ctx.ellipse(cx - 46, cy + 5, 56, 11, 0, 0, TAU); ctx.ellipse(cx + 52, cy + 4, 60, 12, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = "rgba(90,60,120," + (a * 0.9) + ")";
+      ctx.beginPath(); ctx.ellipse(cx, cy + 10, 80, 7, 0, 0, TAU); ctx.fill();
+    }
+    // pista e luzes do aeroporto (afastam na decolagem)
+    const gy = 322 + lift * 120;
+    ctx.fillStyle = "#0b0d16"; ctx.fillRect(0, gy, W, 40);
+    for (let x = 0; x < W; x += 22) {
+      const k = (x / 22) % 3;
+      ctx.fillStyle = k === 0 ? "#6fb4ff" : (k === 1 ? "#ffd27a" : "#ff6a5a");
+      ctx.fillRect(x + ((t * 60 * fast) % 22), gy + 4 + (k % 2) * 5, 2.5, 2.5);
+    }
+    ctx.restore();
+
+    // bancos
+    const jx = W * 0.32, fx = W * 0.7;
+    [jx, fx].forEach(function (x) {
+      fillRR(x - 66, 176, 132, 200, 26, "#232836", "rgba(0,0,0,.6)");
+      fillRR(x - 40, 166, 80, 46, 16, "#2b3142", "rgba(0,0,0,.6)");
+      ctx.fillStyle = "rgba(255,255,255,.06)"; ctx.fillRect(x - 56, 232, 6, 120);
+      ctx.fillStyle = "rgba(251,192,45,.18)"; ctx.fillRect(x - 60, 216, 120, 3);
+    });
+
+    // personagens
+    drawPerson(jx, 268, {
+      scale: 3.5, hair: "#141210", skin: "#b9764a", skinD: "rgba(60,20,0,.18)", shirt: "#d32f2f", under: "#f4f6f8", pants: "#1a1f2e",
+      beard: "#1a1410", hat: "pilot", headset: true, smile: true,
+      talk: state === "cabin" && dlgChars < (SCRIPT[dlgIndex] ? SCRIPT[dlgIndex].text.length : 0), brow: "#141210",
+      idle: true, hairStyle: "short",
+    });
+    drawPerson(fx, 270, Object.assign(disguiseOpts(disguiseIdx), { scale: 3.2, idle: true }));
+
+    // coluna do para-brisa e painel superior
+    ctx.fillStyle = "#0d0f15";
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(86, 0); ctx.lineTo(44, 346); ctx.lineTo(0, 346); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(W, 0); ctx.lineTo(W - 86, 0); ctx.lineTo(W - 44, 346); ctx.lineTo(W, 346); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.07)"; ctx.fillRect(84, 0, 2, 4);
+    const og = ctx.createLinearGradient(0, 0, 0, 52);
+    og.addColorStop(0, "#14171f"); og.addColorStop(1, "#0b0d12");
+    ctx.fillStyle = og; ctx.fillRect(0, 0, W, 50);
+    ctx.fillStyle = "#0b0d12"; ctx.fillRect(W / 2 - 5, 50, 10, 120);
+    for (let i = 0; i < 22; i++) {
+      const lx = 120 + i * 34;
+      ctx.fillStyle = "#222733"; ctx.fillRect(lx, 12, 20, 12);
+      ctx.fillStyle = (Math.floor(t * 1.5 + i) % 5 === 0) ? "#44e08a" : "#3a4152"; ctx.fillRect(lx + 7, 28, 6, 4);
+    }
+
+    // painel
+    const dg = ctx.createLinearGradient(0, 336, 0, H);
+    dg.addColorStop(0, "#1d212b"); dg.addColorStop(1, "#090a0e");
+    ctx.fillStyle = dg;
+    ctx.beginPath(); ctx.moveTo(0, 362); ctx.quadraticCurveTo(W / 2, 318, W, 362); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.14)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, 362); ctx.quadraticCurveTo(W / 2, 318, W, 362); ctx.stroke();
+    // instrumentos
+    function dial(x, y, r, base, spd) {
+      ell(x, y, r + 3, r + 3, "#08090c", "#3a3f4c");
+      ell(x, y, r, r, "#0f141c");
+      ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 1;
+      for (let i = 0; i < 9; i++) { const a = Math.PI * (0.75 + i * 0.1875); ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * (r - 6), y + Math.sin(a) * (r - 6)); ctx.lineTo(x + Math.cos(a) * (r - 2), y + Math.sin(a) * (r - 2)); ctx.stroke(); }
+      const a = Math.PI * 0.75 + (base + Math.sin(t * spd) * 0.06 + lift * 0.25) * Math.PI * 1.5;
+      ctx.strokeStyle = "#ff7043"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * (r - 5), y + Math.sin(a) * (r - 5)); ctx.stroke();
+      ell(x, y, 2.6, 2.6, "#ddd");
+    }
+    [[180, 428, 0.4, 3], [250, 440, 0.6, 2.2], [320, 428, 0.3, 4], [640, 428, 0.5, 2.6], [710, 440, 0.7, 3.1], [780, 428, 0.35, 2]].forEach(function (d) { dial(d[0], d[1], 26, d[2], d[3]); });
+    // horizonte artificial
+    ctx.save(); ctx.beginPath(); ctx.arc(W / 2 - 70, 420, 30, 0, TAU); ctx.clip();
+    ctx.translate(W / 2 - 70, 420); ctx.rotate(Math.sin(t * 0.6) * 0.12 - lift * 0.2);
+    ctx.fillStyle = "#3a78d4"; ctx.fillRect(-40, -40, 80, 40 + lift * 20); ctx.fillStyle = "#7a5230"; ctx.fillRect(-40, lift * 20, 80, 40);
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-40, lift * 20); ctx.lineTo(40, lift * 20); ctx.stroke();
+    ctx.restore();
+    ell(W / 2 - 70, 420, 31, 31, "rgba(0,0,0,0)", "#3a3f4c");
+    // tela central
+    fillRR(W / 2 - 20, 384, 150, 80, 6, "#06100d", "#3a3f4c");
+    ctx.strokeStyle = "rgba(68,224,138,.7)"; ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    for (let x = 0; x <= 130; x += 4) { const y = 424 + Math.sin(x * 0.12 + t * 3) * 10 * (0.5 + 0.5 * Math.sin(x * 0.03 + t)); if (x === 0) ctx.moveTo(W / 2 - 10 + x, y); else ctx.lineTo(W / 2 - 10 + x, y); }
+    ctx.stroke();
+    ctx.fillStyle = "rgba(68,224,138,.8)"; ctx.font = "9px 'Courier New', monospace"; ctx.textAlign = "left";
+    ctx.fillText("ALT 0 ft", W / 2 - 10, 398);
+    if (alarm) { ctx.fillStyle = Math.sin(t * 12) > 0 ? "#ff5252" : "#7a1f1f"; ctx.fillText("MOTOR: FALHA", W / 2 - 10, 452); }
+    else ctx.fillText("RUMO  ???", W / 2 - 10, 452);
+    // alavancas
+    for (let i = 0; i < 3; i++) { fillRR(W / 2 - 10 + i * 24, 482, 10, 40, 4, "#2b2f3a", "#4a505e"); ell(W / 2 - 5 + i * 24, 486 - lift * 14, 8, 6, i === 0 ? "#c62828" : "#3a4152", OUT); }
+    // leds
+    for (let i = 0; i < 12; i++) { ctx.fillStyle = (Math.floor(t * 2 + i * 0.7) % 3 === 0) ? "#ffb300" : "#2a2f3b"; ctx.fillRect(60 + i * 12, 486, 6, 6); }
+    glow(W / 2, 330, 340, "rgba(255,150,90,A)", 0.07);
+
+    // alarme: pulso vermelho e aviso
+    if (alarm) {
+      ctx.fillStyle = "rgba(255,20,20," + (0.08 + 0.1 * Math.max(0, Math.sin(t * 8))) + ")"; ctx.fillRect(0, 0, W, H);
+    }
+    if (state === "grounded") {
+      const on = Math.sin(t * 9) > -0.3;
+      fillRR(W / 2 - 230, 96, 460, 64, 6, "rgba(20,0,0,.82)", "#ff5252");
+      ctx.textAlign = "center";
+      ctx.fillStyle = on ? "#ff5252" : "#a33"; ctx.font = "bold 26px 'Courier New', monospace";
+      ctx.fillText("⚠ DECOLAGEM NEGADA", W / 2, 126);
+      ctx.fillStyle = "#e8e6e3"; ctx.font = "12px 'Courier New', monospace";
+      ctx.fillText("o avião não sai do chão", W / 2, 146);
+    }
+  }
+
+  /* ============================== RENDER ============================== */
+  function render() {
+    ctx.save();
+    if (shake > 0.3) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+
+    if (inCabin) {
+      drawCabin();
+    } else {
+      ctx.save(); ctx.translate(-camX, 0);
+      drawWater();
+      drawLand();
+      drawBridge();
+      // escurece o cenário (noite) antes das luzes
+      ctx.globalCompositeOperation = "multiply"; ctx.fillStyle = "#98a2cc"; ctx.fillRect(camX - 5, 0, W + 10, H);
+      ctx.globalCompositeOperation = "source-over";
+      drawLights();
+      drawGate();
+      drawPlane();
+      drawParticles();
+      drawEntities();
+      if (controls === "auto" && lane.active && state === "playing") drawLaneGuide();
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // vinheta
+    const v = ctx.createRadialGradient(W / 2, H / 2, H * 0.42, W / 2, H / 2, H * 0.95);
+    v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.55)");
+    ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+  }
+
+  // modo auto: linha tracejada na altura que o dedo está pedindo
+  function drawLaneGuide() {
+    const y = Math.max(ROAD_TOP + player.r, Math.min(ROAD_BOTTOM - player.r, lane.y));
+    ctx.save();
+    ctx.strokeStyle = "rgba(251,192,45,.45)"; ctx.lineWidth = 1.5; ctx.setLineDash([8, 10]);
+    ctx.beginPath(); ctx.moveTo(camX, y); ctx.lineTo(camX + W, y); ctx.stroke();
+    ctx.restore();
+  }
+
+  /* ============================== LOOP ============================== */
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+    last = now;
+    // celular em pé: jogo pausado até girar
+    if (portraitMQ.matches) { releaseKeys(); requestAnimationFrame(frame); return; }
+    time += dt;
+    shake *= 0.88;
+    if (state === "playing") { update(dt); updateParticles(dt); }
+    else if (state === "cabin") updateCabin(dt);
+    else if (state === "grounded") updateGrounded(dt);
+    else updateParticles(dt);
+    if (state === "select") drawPreviews();
+    render();
+    requestAnimationFrame(frame);
+  }
+
+
+  /* ============================== COMPARTILHAR ============================== */
+  const SITE = "https://cadeflavio.run";
+  const HASHTAG = "cadeoflaviorun";   // sem "#": o X e o Threads recebem só o nome; na legenda do Instagram o "#" entra na hora
+  const SHARE_ICONS = {
+    twitter: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
+    threads: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z"/></svg>',
+    instagram: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+  };
+  const SHARE_BTNS = [["twitter", "X / Twitter"], ["threads", "Threads"], ["instagram", "Instagram"], ["copy", "copiar link"]];
+
+  function disguiseLabel() { const d = DISGUISES[disguiseIdx]; return d.proper ? d.name : d.name.charAt(0).toLowerCase() + d.name.slice(1); }
+
+  // o que vai no tweet / na legenda (sem o link, que entra separado)
+  function shareText() {
+    const r = state === "over" ? lastResult : null;
+    if (!r) return "Cadê o Flávio? Ajude ele a atravessar a Ponte da Amizade sem ser pego pela PRF, pelos manifestantes e pelo Fantasma do Comunismo 🚔👻✈️";
+    let t;
+    if (r.kind === "grounded") t = "Levei o Flávio até o avião disfarçado com " + disguiseLabel() + "... e o avião NÃO decolou ✈️🚫";
+    else if (r.kind === "ghost") t = "O Flávio percorreu " + r.pct + "% da Ponte da Amizade disfarçado com " + disguiseLabel() + " antes de ser pego pelo Fantasma do Comunismo 👻";
+    else if (r.kind === "const") t = "O Flávio percorreu " + r.pct + "% da Ponte da Amizade disfarçado com " + disguiseLabel() + " antes de ser alcançado pela Constituição 📗";
+    else t = "O Flávio percorreu " + r.pct + "% da Ponte da Amizade disfarçado com " + disguiseLabel() + " antes de ser pego 🚔";
+    return t + levelNote() + "\n\nConsegue fazer melhor?";
+  }
+
+  // textos do cartão de imagem (título grande + detalhe embaixo)
+  function cardText() {
+    const r = state === "over" ? lastResult : null;
+    if (!r) return { title: "Flávio precisa atravessar", detail: "Cruze a Ponte da Amizade, passe pela PF e embarque no avião sem ser pego. Jogue grátis no celular ou no PC." };
+    return { title: $("over-title").textContent, detail: $("over-distance").textContent + " Disfarce: " + disguiseLabel() + ". Modo: " + LEVEL_LABEL[curLevel] + "." };
+  }
+
+  function wrapLines(g, text, maxW) {
+    const out = []; let line = "";
+    text.split(" ").forEach(function (w) {
+      const t = line ? line + " " + w : w;
+      if (line && g.measureText(t).width > maxW) { out.push(line); line = w; } else line = t;
+    });
+    if (line) out.push(line);
+    return out;
+  }
+  const MONO = '"Courier New", ui-monospace, Menlo, Consolas, monospace';
+
+  // ícone do app (manifest / Tela de Início): Flávio de peruca loira sob o holofote, 512×512
+  function makeIcon() {
+    const c = document.createElement("canvas"); c.width = 512; c.height = 512;
+    const g = c.getContext("2d");
+    g.fillStyle = "#050507"; g.fillRect(0, 0, 512, 512);
+    const sp = g.createRadialGradient(256, 300, 10, 256, 300, 290);
+    sp.addColorStop(0, "rgba(251,192,45,.34)"); sp.addColorStop(1, "rgba(251,192,45,0)");
+    g.fillStyle = sp; g.fillRect(0, 0, 512, 512);
+    const main = ctx; ctx = g;
+    drawPerson(256, 268, Object.assign(disguiseOpts(0), { scale: 9, moving: false, phase: 0, idle: true }));
+    ctx = main;
+    return c;
+  }
+
+  // monta o cartão: "og" = 1200×630 (prévia do link), "square" = 1080×1080 (Instagram / X)
+  function makeCard(format) {
+    const og = format === "og";
+    const CW = og ? 1200 : 1080, CH = og ? 630 : 1080;
+    const c = document.createElement("canvas"); c.width = CW; c.height = CH;
+    const g = c.getContext("2d");
+    g.fillStyle = "#050507"; g.fillRect(0, 0, CW, CH);
+
+    // cena do jogo (o canvas principal), ocupando a largura toda
+    const sc = CW / W, sh = H * sc;
+    const sy = og ? (CH - sh) / 2 : 236;
+    g.drawImage(canvas, 0, sy, CW, sh);
+    if (og) {
+      // faixas escuras em cima e embaixo para o texto ficar legível por cima da cena
+      let gr = g.createLinearGradient(0, 0, 0, 250);
+      gr.addColorStop(0, "rgba(5,5,7,.96)"); gr.addColorStop(1, "rgba(5,5,7,0)");
+      g.fillStyle = gr; g.fillRect(0, 0, CW, 250);
+      gr = g.createLinearGradient(0, CH - 230, 0, CH);
+      gr.addColorStop(0, "rgba(5,5,7,0)"); gr.addColorStop(1, "rgba(5,5,7,.97)");
+      g.fillStyle = gr; g.fillRect(0, CH - 230, CW, 230);
+    } else {
+      g.fillStyle = "rgba(251,192,45,.35)"; g.fillRect(0, sy - 1, CW, 1); g.fillRect(0, sy + sh, CW, 1);
+    }
+
+    const t = cardText();
+    const pad = og ? 56 : 60;
+    g.textBaseline = "alphabetic"; g.shadowColor = "rgba(0,0,0,.85)"; g.shadowBlur = 14;
+    // selo "operação amizade" + título
+    g.textAlign = og ? "left" : "center";
+    const cx = og ? pad : CW / 2;
+    g.fillStyle = "#c62828"; g.font = (og ? 20 : 22) + "px " + MONO;
+    try { g.letterSpacing = "0.34em"; } catch (e) {}
+    g.fillText("OPERAÇÃO AMIZADE", cx, og ? 74 : 72);
+    try { g.letterSpacing = "0.02em"; } catch (e) {}
+    g.fillStyle = "#fbc02d"; g.font = "bold " + (og ? 92 : 84) + "px " + MONO;
+    g.fillText("CADÊ O FLÁVIO?", cx, og ? 160 : 160);
+    // resultado / chamada
+    g.fillStyle = "#e8e6e3"; g.font = "bold " + (og ? 34 : 44) + "px " + MONO;
+    try { g.letterSpacing = "0.04em"; } catch (e) {}
+    let y = og ? CH - 128 : sy + sh + 74;
+    g.fillText(t.title, cx, y);
+    g.fillStyle = "#c9c6c2"; g.font = (og ? 23 : 26) + "px " + MONO;
+    try { g.letterSpacing = "0"; } catch (e) {}
+    y += og ? 42 : 48;
+    const lines = wrapLines(g, t.detail, CW - pad * 2);
+    lines.slice(0, og ? 1 : 3).forEach(function (l) { g.fillText(l, cx, y); y += og ? 30 : 36; });
+    // endereço
+    g.fillStyle = "#fbc02d"; g.font = "bold " + (og ? 26 : 30) + "px " + MONO;
+    try { g.letterSpacing = "0.12em"; } catch (e) {}
+    g.fillText("cadeflavio.run", cx, og ? CH - 30 : CH - 44);
+    return c;
+  }
+  // PNG como Blob, de forma síncrona (para o navigator.share ainda contar como ação do usuário)
+  function cardBlob(format) {
+    const bin = atob(makeCard(format).toDataURL("image/png").split(",")[1]);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: "image/png" });
+  }
+
+  function copyText(t) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).then(function () { return true; }, function () { return false; });
+    return Promise.resolve(false);
+  }
+  function downloadBlob(blob, name) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 20000);
+  }
+  function shareNote(root, text) {
+    const n = root.querySelector(".share-note");
+    n.textContent = text;
+    clearTimeout(n._t);
+    if (text) n._t = setTimeout(function () { n.textContent = ""; }, 6000);
+  }
+
+  function shareTwitter() {
+    const u = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(shareText()) + "&url=" + encodeURIComponent(SITE) + "&hashtags=" + HASHTAG;
+    window.open(u, "_blank", "noopener");
+  }
+  function shareThreads() {
+    const u = "https://www.threads.com/intent/post?text=" + encodeURIComponent(shareText()) + "&url=" + encodeURIComponent(SITE) + "&tag=" + HASHTAG;
+    window.open(u, "_blank", "noopener");
+  }
+  function shareInstagram(root) {
+    const blob = cardBlob("square");
+    const file = new File([blob], "cade-o-flavio.png", { type: "image/png" });
+    const caption = shareText() + "\n" + SITE + "\n\n#" + HASHTAG;
+    // O Instagram não aceita post pronto por link (como o X aceita), então:
+    // no celular: menu de compartilhar do sistema já com a imagem — o Instagram aparece lá e recebe a imagem
+    if (coarseMQ.matches && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: "Cadê o Flávio?", text: caption }).catch(function (e) {
+        if (!e || e.name !== "AbortError") fallback();
+      });
+      return;
+    }
+    fallback();
+    // no PC (ou sem suporte): abre o Instagram numa aba nova, salva a imagem e copia a legenda
+    function fallback() {
+      window.open("https://www.instagram.com/", "_blank", "noopener");
+      downloadBlob(blob, "cade-o-flavio.png");
+      copyText(caption).then(function (ok) {
+        shareNote(root, (ok ? "imagem salva e legenda copiada ✓" : "imagem salva ✓") + " agora é só criar o post no Instagram");
+      });
+    }
+  }
+  function shareCopy(root) {
+    copyText(SITE).then(function (ok) { shareNote(root, ok ? "link copiado ✓" : SITE); });
+  }
+
+  // cria a linha de botões de compartilhar dentro de uma tela
+  function buildShare(host) {
+    const root = document.createElement("div");
+    root.className = "share";
+    root.innerHTML = '<span class="share-label">compartilhar</span>' +
+      SHARE_BTNS.map(function (b) {
+        return '<button type="button" class="share-btn" data-share="' + b[0] + '" aria-label="' + (b[0] === "copy" ? "Copiar o link do jogo" : "Compartilhar no " + b[1]) + '">' +
+          SHARE_ICONS[b[0]] + "<span>" + b[1] + "</span></button>";
+      }).join("") + '<div class="share-note" aria-live="polite"></div>';
+    root.addEventListener("click", function (e) {
+      const b = e.target.closest("button[data-share]");
+      if (!b) return;
+      sfx("blip");
+      if (b.dataset.share === "twitter") shareTwitter();
+      else if (b.dataset.share === "threads") shareThreads();
+      else if (b.dataset.share === "instagram") shareInstagram(root);
+      else shareCopy(root);
+    });
+    host.appendChild(root);
+  }
+
+  /* ============================== INICIALIZAÇÃO ============================== */
+  // dificuldade: aplica a última escolhida (ou normal) e liga os botões das telas de início e de fim
+  let savedLevel = null;
+  try { savedLevel = localStorage.getItem("cadeoflavio.level"); } catch (e) {}
+  setLevel(savedLevel || "normal");
+  document.querySelectorAll("button[data-level]").forEach(function (b) {
+    b.addEventListener("click", function () { sfx("blip"); setLevel(b.dataset.level); });
+  });
+  // esquema de controle: ?controls=fixo|auto na URL, senão o último escolhido, senão fixo
+  function setControls(mode) {
+    controls = mode;
+    document.querySelectorAll("button[data-controls]").forEach(function (b) { b.classList.toggle("on", b.dataset.controls === mode); });
+    $("touch-hint").textContent = mode === "auto" ? "Flávio corre sozinho: encoste o dedo na altura da faixa" : "toque em qualquer lugar e arraste para mover";
+    joyBase.style.display = mode === "auto" ? "none" : "";
+    try { localStorage.setItem("cadeoflavio.controls", mode); } catch (e) {}
+  }
+  (function () {
+    const fromUrl = new URLSearchParams(location.search).get("controls");
+    let saved = null;
+    try { saved = localStorage.getItem("cadeoflavio.controls"); } catch (e) {}
+    const pick = ["fixo", "auto"].indexOf(fromUrl) >= 0 ? fromUrl : (["fixo", "auto"].indexOf(saved) >= 0 ? saved : "fixo");
+    setControls(pick);
+  })();
+  document.querySelectorAll("button[data-controls]").forEach(function (b) {
+    b.addEventListener("click", function () { sfx("blip"); setControls(b.dataset.controls); });
+  });
+  buildDisguiseGrid();
+  $("btn-start").addEventListener("click", function () { enterLandscape(); voice("cade-flavio"); openDisguise(); });
+  $("btn-confirm").addEventListener("click", function () { enterLandscape(); startGame(); });
+  $("btn-retry").addEventListener("click", function () { enterLandscape(); startGame(); });
+  $("btn-change").addEventListener("click", openDisguise);
+  buildShare($("over-screen"));
+  buildShare($("start-screen"));   // fica logo abaixo do botão "escolher disfarce"
+  // iPhone: o Safari não tem tela cheia para páginas; instalado na Tela de Início o jogo abre sem a barra
+  if (navigator.standalone === false) $("ios-hint").hidden = false;
+  $("btn-landscape").hidden = !canLockLandscape();
+  $("btn-landscape").addEventListener("click", enterLandscape);
+  $("mute").addEventListener("click", function () { setMuted(!muted); });
+  // toque no diálogo da cabine avança a fala (antes só espaço/enter)
+  $("dialog").addEventListener("click", function (e) {
+    if (state === "cabin" && !e.target.closest("button")) dlgAdvance();
+  });
+  
+  buildEnemies();
+  updateHearts();
+
+  // gancho de teste/ferramentas (ativado com ?debug na URL)
+  if (new URLSearchParams(location.search).has("debug")) {
+    window.__game = {
+      player: player, gate: gate,
+      get enemies() { return enemies; }, get cars() { return cars; }, get ghosts() { return ghosts; },
+      spawnGhost: function () { spawnGhost(GHOST_SPAWNS[0], 0); },
+      spawnConst: function () { spawnConst(CONST_SPAWNS[0], 0); }, get consts() { return consts; },
+      get state() { return state; },
+      setLevel: setLevel, get level() { return curLevel; },
+      setControls: setControls, get controls() { return controls; },
+      get joy() { return { active: joy.active, x: joy.x, y: joy.y, cx: joyCX, cy: joyCY }; }, get lane() { return lane; },
+      startGame: startGame, startCabin: startCabin, dlgAdvance: dlgAdvance, chooseOption: chooseOption,
+      openDisguise: openDisguise, selectDisguise: selectDisguise, get disguise() { return DISGUISES[disguiseIdx].id; },
+    };
+  }
+
+  // ferramenta: index.html?card=og (ou square) mostra só o cartão de compartilhamento,
+  // para gerar assets/og.png com o navegador em modo headless (ver CREDITS.md)
+  const cardMode = new URLSearchParams(location.search).get("card");
+  if (cardMode) {
+    $("start-screen").classList.add("hidden"); setHud(false);
+    state = "over";
+    player.x = bx(1480); player.y = LANE_MID; player.moving = true; player.phase = 2;
+    camX = Math.max(0, Math.min(WORLD_W - W, player.x - W / 2 + 60));
+    spawnGhost(GHOST_SPAWNS[0], 0); ghosts[0].x = player.x - 150; ghosts[0].alpha = 1; ghosts[0].age = 5;
+    $("toast").classList.remove("on");
+    setTimeout(function () {
+      render();
+      const img = new Image();
+      img.src = (cardMode === "icon" ? makeIcon() : makeCard(cardMode)).toDataURL("image/png");
+      img.style.cssText = "position:fixed;inset:0;width:100%;height:100%;z-index:100;background:#050507";
+      document.body.appendChild(img);
+    }, 400);
+  }
+
+  // atalho: index.html?constituicao começa a partida logo antes de a Constituição aparecer (para ver/testar)
+  if (new URLSearchParams(location.search).has("constituicao")) {
+    $("start-screen").classList.add("hidden");
+    startGame();
+    player.x = CONST_SPAWNS[0].x - 100;
+    ghostNext = 1;   // pula o 1º fantasma, que já teria aparecido antes desse ponto
+  }
+
+  // atalho: index.html?aviao abre direto na cena do avião (para ver/testar a cena)
+  if (new URLSearchParams(location.search).has("aviao")) {
+    $("start-screen").classList.add("hidden");
+    player.x = PLANE_X - 40;
+    startCabin();
+  }
+
+  requestAnimationFrame(function (now) { last = now; frame(now); });
+})();
+</script>
+<!-- Cloudflare Web Analytics -->
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d54a0a9169de410dae2ad24b76371f32"}'></script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>
+
+var updateHearts = () => {
+    let html = "";
+    for (let i = 0; i < TUNE.lives; i++) html += i < 1000 ? HEART : HEART.replace("<svg", '<svg class="off"');
+    $("hearts").innerHTML = html;
+  }
+undefined
+updateHearts();
+
+
+VM1992:3 Uncaught ReferenceError: TUNE is not defined     at updateHearts (<anonymous>:3:25)     at <anonymous>:1:1
