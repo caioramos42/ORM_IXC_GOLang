@@ -4,8 +4,9 @@ import (
 	"fmt"
 	"strconv"
 )
+
 type Stringer interface {
-    ToString() string
+	ToString() string
 }
 
 func ToString(a interface{}) string {

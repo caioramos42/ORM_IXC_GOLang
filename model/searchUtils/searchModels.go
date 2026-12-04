@@ -5,86 +5,91 @@ import (
 	"orm_ixc_go/enums"
 	"orm_ixc_go/interfaces"
 	"orm_ixc_go/utils"
-	"strings"
-	"strconv"
 	"reflect"
+	"strconv"
+	"strings"
 )
 
-type SearchModel struct{
-	SearchField		string
-	Query			string
-	Oper			enums.Opers
-	ContextModel	interfaces.IContextModel
-	SortName 		string
-	Amount 			int
-	Page 			int
-	Sort_order 		string
+type SearchModel struct {
+	SearchField     string
+	Query           string
+	Oper            enums.Opers
+	ContextModel    interfaces.IContextModel
+	SortName        string
+	Amount          int
+	Page            int
+	SortOrder      string
 	SecondParameter *string
-	Table			string
-	Alias			string
-	GridParams		[]GridParam
+	Table           string
+	Alias           string
+	GridParams      []GridParam
 }
 
-func (s *SearchModel) GetTable() string{
+func (s *SearchModel) GetTable() string {
+	if s == nil {
+		return ""
+	}
+	if s.ContextModel == nil {
+		return s.Table
+	}
 	return s.ContextModel.GetTable()
 }
 
 //TODO complete de append grid params
-func (s * SearchModel)AppendGridParams(gp GridParam){
+func (s *SearchModel) AppendGridParams(gp GridParam) {
 	s.GridParams = append(s.GridParams, gp)
 }
 
-func (s * SearchModel) ToJson() ([]byte, error){
-	type SearchModelDumped struct{
-		Qtype		string
-		Query		string
-		Oper		string
-		Page		string
-		Rp			string
-		Sortname 	string
-		Sortorder 	string
-		GridParam	[]GridParam
+func (s *SearchModel) ToJson() ([]byte, error) {
+	type SearchModelDumped struct {
+		Qtype     string      `json:"qtype"`
+		Query     string      `json:"query"`
+		Oper      string      `json:"oper"`
+		Page      string      `json:"page"`
+		Rp        string      `json:"rp"`
+		Sortname  string      `json:"sortname"`
+		Sortorder string      `json:"sortorder"`
+		GridParam []GridParam `json:"grid_param,omitempty"`
 	}
 
 	dumped := &SearchModelDumped{
-		Qtype:		s.SearchField,
-		Query:		s.Query,
-		Oper:		string(enums.Opers(s.Oper)),
-		Page:		strconv.Itoa(s.Page),
-		Rp:			strconv.Itoa(s.Amount),
-		Sortname:	s.SortName,
-		Sortorder:	string(enums.Order(s.Sort_order)),
+		Qtype:     s.SearchField,
+		Query:     s.Query,
+		Oper:      string(enums.Opers(s.Oper)),
+		Page:      strconv.Itoa(s.Page),
+		Rp:        strconv.Itoa(s.Amount),
+		Sortname:  s.SortName,
+		Sortorder: string(enums.Order(s.SortOrder)),
+		GridParam: s.GridParams,
 	}
 
 	//TODO complete the gridparamenters formated
-
 	return json.Marshal(dumped)
 }
 
-
 type invalidType struct{}
 
-func (i *invalidType) Error() string{
+func (i *invalidType) Error() string {
 	return "Tipo Invalido, use outro tipo"
 }
 
 func checkTypeOfQuery(a []interface{}) (string, error) {
-    if len(a) == 0 {
-        return "", &invalidType{}
-    }
+	if len(a) == 0 {
+		return "", &invalidType{}
+	}
 
-    query_formated := utils.ToString(a[0])
-    firstType := reflect.TypeOf(a[0])
+	query_formated := utils.ToString(a[0])
+	firstType := reflect.TypeOf(a[0])
 
-    for i := 1; i < len(a); i++ {
-        if firstType != reflect.TypeOf(a[i]) {
-            return "", &invalidType{}
-        }
+	for i := 1; i < len(a); i++ {
+		if firstType != reflect.TypeOf(a[i]) {
+			return "", &invalidType{}
+		}
 
-        query_formated += utils.ToString(a[i])
-    }
+		query_formated += utils.ToString(a[i])
+	}
 
-    return query_formated, nil
+	return query_formated, nil
 }
 
 func NewSearchModel(
@@ -107,19 +112,27 @@ func NewSearchModel(
 		searchField = table + "." + searchField
 	}
 
-	if sortName == ""{
+	if sortName == "" {
 		sortName = "id"
+	}
+	if table != "" && !strings.HasPrefix(sortName, table+".") {
+		sortName = table + "." + sortName
+	}
+
+	queryFormatted, err := checkTypeOfQuery(query)
+	if err != nil {
+		queryFormatted = ""
 	}
 
 	return &SearchModel{
 		SearchField:     searchField,
-		Query:           query,
+		Query:           queryFormatted,
 		Oper:            oper,
 		ContextModel:    contextModel,
 		SortName:        sortName,
 		Amount:          amount,
 		Page:            page,
-		Sort_order:      string(sort_order),
+		SortOrder:		 string(sort_order),
 		SecondParameter: secondParameter,
 		Table:           table,
 	}

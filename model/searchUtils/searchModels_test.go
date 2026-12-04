@@ -1,0 +1,114 @@
+package searchUtils
+
+import (
+	"encoding/json"
+	"orm_ixc_go/enums"
+	"testing"
+)
+
+type testContextModel struct {
+	table string
+}
+
+func (c *testContextModel) GetTable() string {
+	return c.table
+}
+
+func (c *testContextModel) ToJson() ([]byte, error) {
+	return json.Marshal(map[string]string{"table": c.table})
+}
+
+func (c *testContextModel) ToClass() (interface{}, error) {
+	return c, nil
+}
+
+func TestCheckTypeOfQuery(t *testing.T) {
+	got, err := checkTypeOfQuery([]interface{}{"Jo", "ao"})
+	if err != nil {
+		t.Fatalf("checkTypeOfQuery() error = %v", err)
+	}
+	if got != "Joao" {
+		t.Errorf("checkTypeOfQuery() = %q; want Joao", got)
+	}
+}
+
+func TestCheckTypeOfQueryRejectsEmptyAndMixedTypes(t *testing.T) {
+	if _, err := checkTypeOfQuery(nil); err == nil {
+		t.Error("checkTypeOfQuery(nil) should return an error")
+	}
+	if _, err := checkTypeOfQuery([]interface{}{1, "2"}); err == nil {
+		t.Error("checkTypeOfQuery() should reject mixed types")
+	}
+}
+
+func TestNewSearchModel(t *testing.T) {
+	context := &testContextModel{table: "cliente"}
+	second := "2024"
+	search := NewSearchModel(
+		"id",
+		[]interface{}{10},
+		enums.BETWEEN,
+		context,
+		"id",
+		50,
+		2,
+		enums.DESC,
+		&second,
+	)
+
+	if got, want := search.SearchField, "cliente.id"; got != want {
+		t.Errorf("SearchField = %q; want %q", got, want)
+	}
+	if got, want := search.SortName, "cliente.id"; got != want {
+		t.Errorf("SortName = %q; want %q", got, want)
+	}
+	if got, want := search.Query, "10"; got != want {
+		t.Errorf("Query = %q; want %q", got, want)
+	}
+	if got, want := search.GetTable(), "cliente"; got != want {
+		t.Errorf("GetTable() = %q; want %q", got, want)
+	}
+}
+
+func TestSearchModelAppendAndToJson(t *testing.T) {
+	search := NewSearchModel(
+		"cliente.id",
+		[]interface{}{1},
+		enums.EQUALS,
+		nil,
+		"",
+		25,
+		3,
+		enums.ASC,
+		nil,
+	)
+	search.AppendGridParams(*NewGridParam("cliente.ativo", enums.EQUALS, true, enums.AND, nil))
+
+	data, err := search.ToJson()
+	if err != nil {
+		t.Fatalf("ToJson() error = %v", err)
+	}
+
+	var got map[string]interface{}
+	if err := json.Unmarshal(data, &got); err != nil {
+		t.Fatalf("invalid JSON: %v", err)
+	}
+	if got["qtype"] != "cliente.id" {
+		t.Errorf("qtype = %v; want cliente.id", got["qtype"])
+	}
+	if got["query"] != "1" {
+		t.Errorf("query = %v; want 1", got["query"])
+	}
+	if got["page"] != "3" {
+		t.Errorf("page = %v; want 3", got["page"])
+	}
+	if got["rp"] != "25" {
+		t.Errorf("rp = %v; want 25", got["rp"])
+	}
+	if got["sortname"] != "id" {
+		t.Errorf("sortname = %v; want id", got["sortname"])
+	}
+	if _, ok := got["grid_param"]; !ok {
+		t.Error("ToJson() should include grid_param")
+	}
+}

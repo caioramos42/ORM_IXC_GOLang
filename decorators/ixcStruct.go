@@ -1,10 +1,10 @@
 package decorators
 
 import (
-	"reflect"
 	"encoding/json"
+	"reflect"
 	"unsafe"
-)	
+)
 
 func ToMap[T any](p *T) map[string]any {
 	if p == nil {
@@ -27,23 +27,21 @@ func ToMap[T any](p *T) map[string]any {
 	return result
 }
 
-// ToJSON é a lógica central; cada struct só delega para ela.
 func ToJSON[T any](p *T) ([]byte, error) {
 	return json.Marshal(ToMap(p))
 }
 
 type UnmarshalError struct{}
 
-func(u * UnmarshalError) Error() string{
+func (u *UnmarshalError) Error() string {
 	return "Error in processing of Unmarshall"
 }
 
-func ToClass(model interface{}, request []byte) (interface{}, error){
+func ToClass(model interface{}, request []byte) (interface{}, error) {
 	newModel := model
 	err := json.Unmarshal(request, model)
 	if err != nil {
-		return newModel, nil
+		return nil, &UnmarshalError{}
 	}
-	return nil, new(UnmarshalError)
-
+	return newModel, nil
 }
