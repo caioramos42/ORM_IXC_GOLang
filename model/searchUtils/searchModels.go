@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"orm_ixc_go/enums"
 	"orm_ixc_go/interfaces"
+	"orm_ixc_go/utils"
 	"strings"
 	"strconv"
 	"reflect"
@@ -72,7 +73,7 @@ func checkTypeOfQuery(a []interface{}) (string, error) {
         return "", &invalidType{}
     }
 
-    query_formated := toString(a[0])
+    query_formated := utils.ToString(a[0])
     firstType := reflect.TypeOf(a[0])
 
     for i := 1; i < len(a); i++ {
@@ -80,7 +81,7 @@ func checkTypeOfQuery(a []interface{}) (string, error) {
             return "", &invalidType{}
         }
 
-        query_formated += toString(a[i])
+        query_formated += utils.ToString(a[i])
     }
 
     return query_formated, nil
