@@ -16,5 +16,11 @@ const(
     NOTIN = "NI"
     BETWEEN = "BE"
     NOTBETWEEN = "NBE"
+)
 
+type LogicOpers string
+
+const(
+    AND = "AND"
+    OR = "OR"
 )

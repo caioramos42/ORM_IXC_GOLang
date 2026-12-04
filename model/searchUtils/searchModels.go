@@ -6,11 +6,8 @@ import (
 	"orm_ixc_go/interfaces"
 	"strings"
 	"strconv"
-	"fmt"
 	"reflect"
 )
-
-
 
 type SearchModel struct{
 	SearchField		string
@@ -24,35 +21,38 @@ type SearchModel struct{
 	SecondParameter *string
 	Table			string
 	Alias			string
+	GridParams		[]GridParam
 }
 
 func (s *SearchModel) GetTable() string{
 	return s.ContextModel.GetTable()
 }
 
-func AppendGridParams(){
-	
+//TODO complete de append grid params
+func (s * SearchModel)AppendGridParams(gp GridParam){
+	s.GridParams = append(s.GridParams, gp)
 }
 
-func (s * SearchModel) ToDict() ([]byte, error){
+func (s * SearchModel) ToJson() ([]byte, error){
 	type SearchModelDumped struct{
-		qtype		string
-		query		string
-		oper		string
-		page		string
-		rp			string
-		sortname 	string
-		sortorder 	string
+		Qtype		string
+		Query		string
+		Oper		string
+		Page		string
+		Rp			string
+		Sortname 	string
+		Sortorder 	string
+		GridParam	[]GridParam
 	}
 
 	dumped := &SearchModelDumped{
-		qtype: s.SearchField,
-		query : s.Query,
-		oper : string(enums.Opers(s.Oper)),
-		page: strconv.Itoa(s.Page),
-		rp: strconv.Itoa(s.Amount),
-		sortname: s.SortName,
-		sortorder: string(enums.Order(s.Sort_order)),
+		Qtype:		s.SearchField,
+		Query:		s.Query,
+		Oper:		string(enums.Opers(s.Oper)),
+		Page:		strconv.Itoa(s.Page),
+		Rp:			strconv.Itoa(s.Amount),
+		Sortname:	s.SortName,
+		Sortorder:	string(enums.Order(s.Sort_order)),
 	}
 
 	//TODO complete the gridparamenters formated
@@ -65,28 +65,6 @@ type invalidType struct{}
 
 func (i *invalidType) Error() string{
 	return "Tipo Invalido, use outro tipo"
-}
-
-func toString(a interface{}) string {
-	switch v := a.(type) {
-	case int, int8, int16, int32, int64:
-		return fmt.Sprintf("%d", v)
-
-	case uint, uint8, uint16, uint32, uint64:
-		return fmt.Sprintf("%d", v)
-
-	case float32:
-		return strconv.FormatFloat(float64(v), 'f', 2, 32)
-
-	case float64:
-		return strconv.FormatFloat(v, 'f', 2, 64)
-
-	case string:
-		return v
-
-	default:
-		return fmt.Sprintf("%v", v)
-	}
 }
 
 func checkTypeOfQuery(a []interface{}) (string, error) {

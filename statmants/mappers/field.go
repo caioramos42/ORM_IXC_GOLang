@@ -31,15 +31,15 @@ func (f *Field[T]) GetName(value T) string {
 
 
 
-func (m *motivoDeInclusaoModel) Equals(){}
-func (m *motivoDeInclusaoModel) NotEquals(){}
-func (m *motivoDeInclusaoModel) MoreThan(){}
-func (m *motivoDeInclusaoModel) MoreThanEquals(){}
-func (m *motivoDeInclusaoModel) LastThan(){}
-func (m *motivoDeInclusaoModel) LastThanEquals(){}
-func (m *motivoDeInclusaoModel) In(){}
-func (m *motivoDeInclusaoModel) NotIn(){}
-func (m *motivoDeInclusaoModel) Like(){}
-func (m *motivoDeInclusaoModel) NotLike(){}
-func (m *motivoDeInclusaoModel) Between(){}
-func (m *motivoDeInclusaoModel) NotBetween(){}
+func (m *motivoDeInclusaoModel) Equals(a interface{}){}
+func (m *motivoDeInclusaoModel) NotEquals(a interface{}){}
+func (m *motivoDeInclusaoModel) MoreThan(a interface{}){}
+func (m *motivoDeInclusaoModel) MoreThanEquals(a interface{}){}
+func (m *motivoDeInclusaoModel) LastThan(a interface{}){}
+func (m *motivoDeInclusaoModel) LastThanEquals(a interface{}){}
+func (m *motivoDeInclusaoModel) In(a interface{}){}
+func (m *motivoDeInclusaoModel) NotIn(a interface{}){}
+func (m *motivoDeInclusaoModel) Like(a interface{}){}
+func (m *motivoDeInclusaoModel) NotLike(a interface{}){}
+func (m *motivoDeInclusaoModel) Between(a interface{}){}
+func (m *motivoDeInclusaoModel) NotBetween(a interface{}){}

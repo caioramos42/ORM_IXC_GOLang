@@ -3,33 +3,45 @@ package searchUtils
 import (
 	"orm_ixc_go/enums"
 	"encoding/json"
+	"bytes"
+	"fmt"
 )
 
 type GridParam struct{
-	SearchField 	string
-	Oper			enums.Opers
-	Query			interface{}
-	LogicOperator	string
-	SecondParameter	*string
+	searchField 	string
+	oper			enums.Opers
+	query			interface{}
+	logicOperator	string
+	secondParameter	*string
 }
 
-func (g *GridParam) ToDict()([]byte, error){
-	if g.SecondParameter == nil{
+func (g *GridParam) ToJson()([]byte, error){
+	if g.secondParameter == nil{
 		return json.Marshal(g)
 	}
 	type GridParamWithoutSecond struct{
-		SearchField		string
-		Oper			enums.Opers
-		Query			interface{}
-		LogicOperator	string
+		SearchField		string 		`json:"searchField"` 
+		Oper			enums.Opers `json:"oper"` 
+		Query			interface{} `json:"query"` 
+		LogicOperator	string 		`json:"logicOperator"`
 	}
 	return json.Marshal(&GridParamWithoutSecond{
-		SearchField: g.SearchField,
-		Oper: g.Oper,
-		Query: g.Query,
-		LogicOperator: g.LogicOperator,
+		SearchField: g.searchField,
+		Oper: g.oper,
+		Query: g.query,
+		LogicOperator: g.logicOperator,
 	})
 }
+
+
+func (g *GridParam) ToString(m map[string]string) string {
+    b := new(bytes.Buffer)
+    for key, value := range m {
+        fmt.Fprintf(b, "%s=\"%s\"\n", key, value)
+    }
+    return b.String()
+}
+
 
 func NewGridParam(
 	searchField string,
@@ -39,11 +51,11 @@ func NewGridParam(
 	secondParameter *string,
 	)*GridParam{
 		return &GridParam{
-			SearchField: searchField,
-			Oper: oper,
-			Query: query,
-			LogicOperator: logicOperator,
-			SecondParameter: secondParameter,
+			searchField: searchField,
+			oper: oper,
+			query: query,
+			logicOperator: logicOperator,
+			secondParameter: secondParameter,
 		}
 
 	}

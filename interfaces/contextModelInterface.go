@@ -2,6 +2,6 @@ package interfaces
 
 type IContextModel interface {
 	GetTable() string
-	ToDict() ([]byte, error)
+	ToJson() ([]byte, error)
 	ToClass() (interface{}, error)
 }
