@@ -1,6 +1,6 @@
 package enums
 
-type Actions struct{
+type Actions struct {
 	Method string
 	Action string
 }
@@ -8,7 +8,6 @@ type Actions struct{
 var (
 	INSERT Actions = Actions{"POST", ""}
 	DELETE Actions = Actions{"DELETE", ""}
-	EDIT Actions = Actions{"PUT", ""}
-	LIST Actions = Actions{"POST", "listar"}
+	EDIT   Actions = Actions{"PUT", ""}
+	LIST   Actions = Actions{"POST", "listar"}
 )
-

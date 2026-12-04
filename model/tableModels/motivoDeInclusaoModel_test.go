@@ -3,25 +3,25 @@ package tablemodels
 import "testing"
 
 func TestMotivoDeInclusaoGetTable(t *testing.T) {
-	model := newMotivoDeInclusaoModel()
+	model := MotivoInclusaoModel()
 	if got, want := model.GetTable(), "cliente_contrato_motivo_inclusao"; got != want {
 		t.Errorf("GetTable() = %q; want %q", got, want)
 	}
 }
 
-func TestMotivoDeInclusaoToDict(t *testing.T) {
-	model := newMotivoDeInclusaoModel()
-	data, err := model.ToDict()
+func TestMotivoDeInclusaoToJson(t *testing.T) {
+	model := MotivoInclusaoModel()
+	data, err := model.ToJson()
 	if err != nil {
-		t.Fatalf("ToDict() error = %v", err)
+		t.Fatalf("ToJson() error = %v", err)
 	}
 	if len(data) == 0 {
-		t.Error("ToDict() returned empty JSON")
+		t.Error("ToJson() returned empty JSON")
 	}
 }
 
 func TestMotivoDeInclusaoToClass(t *testing.T) {
-	model := newMotivoDeInclusaoModel()
+	model := MotivoInclusaoModel()
 	got, err := model.ToClass()
 	if err != nil {
 		t.Fatalf("ToClass() error = %v", err)

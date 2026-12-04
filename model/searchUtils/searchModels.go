@@ -18,7 +18,7 @@ type SearchModel struct {
 	SortName        string
 	Amount          int
 	Page            int
-	SortOrder      string
+	SortOrder       string
 	SecondParameter *string
 	Table           string
 	Alias           string
@@ -35,7 +35,7 @@ func (s *SearchModel) GetTable() string {
 	return s.ContextModel.GetTable()
 }
 
-//TODO complete de append grid params
+// TODO complete de append grid params
 func (s *SearchModel) AppendGridParams(gp GridParam) {
 	s.GridParams = append(s.GridParams, gp)
 }
@@ -132,7 +132,7 @@ func NewSearchModel(
 		SortName:        sortName,
 		Amount:          amount,
 		Page:            page,
-		SortOrder:		 string(sort_order),
+		SortOrder:       string(sort_order),
 		SecondParameter: secondParameter,
 		Table:           table,
 	}

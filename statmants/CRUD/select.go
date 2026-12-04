@@ -1,5 +1,5 @@
 package crud
 
-type SelectModel struct{
+type SelectModel struct {
 	Context IContext
 }

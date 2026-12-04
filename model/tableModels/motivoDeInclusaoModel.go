@@ -2,6 +2,8 @@ package tablemodels
 
 import (
 	decorator "orm_ixc_go/decorators"
+	"orm_ixc_go/context/request"
+	"orm_ixc_go/model/basetable"
 	mapper "orm_ixc_go/statmants/mappers"
 )
 
@@ -12,18 +14,21 @@ type motivoDeInclusaoModel struct {
 	motivo    *mapper.Field[string]
 }
 
-func newMotivoDeInclusaoModel() *motivoDeInclusaoModel {
-	return &motivoDeInclusaoModel{
-		tableName: "cliente_contrato_motivo_inclusao",
-		id:        nil,
-		ativo:     nil,
-		motivo:    nil,
-	}
+func MotivoInclusaoModel(manager request.Manager) *basetable.BaseTableModel {
+	return basetable.NewSetModel(
+		&motivoDeInclusaoModel{
+			tableName: "cliente_contrato_motivo_inclusao",
+			id:        nil,
+			ativo:     nil,
+			motivo:    nil,
+		},
+		manager,
+	)
 }
 func (m *motivoDeInclusaoModel) GetTable() string {
 	return m.tableName
 }
-func (m *motivoDeInclusaoModel) ToDict() ([]byte, error) {
+func (m *motivoDeInclusaoModel) ToJson() ([]byte, error) {
 	return decorator.ToJSON(m)
 }
 func (m *motivoDeInclusaoModel) ToClass() (interface{}, error) {
