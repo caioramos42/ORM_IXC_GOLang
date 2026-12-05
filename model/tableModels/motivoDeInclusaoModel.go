@@ -9,7 +9,7 @@ import (
 
 type motivoDeInclusaoModel struct {
 	tableName string
-	id        *mapper.Field[int]
+	id        *mapper.Field[int] `ixc_field: int`
 	ativo     *mapper.Field[bool]
 	motivo    *mapper.Field[string]
 }
