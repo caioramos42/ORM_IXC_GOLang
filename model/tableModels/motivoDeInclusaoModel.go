@@ -2,7 +2,7 @@ package tablemodels
 
 import (
 	decorator "orm_ixc_go/decorators"
-	"orm_ixc_go/context/request"
+	"orm_ixc_go/interfaces"
 	"orm_ixc_go/model/basetable"
 	mapper "orm_ixc_go/statmants/mappers"
 )
@@ -14,7 +14,7 @@ type motivoDeInclusaoModel struct {
 	motivo    *mapper.Field[string]
 }
 
-func MotivoInclusaoModel(manager request.Manager) *basetable.BaseTableModel {
+func MotivoInclusaoModel(manager interfaces.IManager) *basetable.BaseTableModel {
 	return basetable.NewSetModel(
 		&motivoDeInclusaoModel{
 			tableName: "cliente_contrato_motivo_inclusao",

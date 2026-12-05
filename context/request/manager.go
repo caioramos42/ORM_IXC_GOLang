@@ -1,12 +1,11 @@
 package request
 
 import (
-	"context"
 	"encoding/base64"
 	"fmt"
 	"net/http"
 	"orm_ixc_go/enums"
-	"orm_ixc_go/model/basetable"
+	"orm_ixc_go/interfaces"
 )
 
 type Manager struct {
@@ -15,26 +14,26 @@ type Manager struct {
 	header http.Header
 }
 
-func (m *Manager) InsertTable(context basetable.BaseTableModel) {
-	m.host = fmt.Sprintf("%s/%s", m.host, context.GetTable())
+func (m *Manager) InsertTable(model interfaces.ITableModel) {
+	m.host = fmt.Sprintf("%s/%s", m.host, model.GetTable())
 }
-func (m *Manager) InsertID(context basetable.BaseTableModel) error {
-	id, err := context.GetId()
+func (m *Manager) InsertID(model interfaces.ITableModel) error {
+	id, err := model.GetId()
 	if err == nil {
 		return fmt.Errorf("Erro ao inserir id na url: %s", err)
 	}
 	m.host = fmt.Sprintf("%s/%d", m.host, id)
 	return nil
 }
-func (m *Manager) InsertBody(context basetable.BaseTableModel) error {
-	json, err := context.ToJson()
+func (m *Manager) InsertBody(model interfaces.ITableModel) error {
+	_, err := model.ToJson()
 	if err != nil {
 		return err
 	}
 	return nil
 }
 
-func (m *Manager) MakeRequest(method enums.Actions, context basetable.BaseTableModel) (*http.Request, error) {
+func (m *Manager) MakeRequest(method enums.Actions, model interfaces.ITableModel) (*http.Request, error) {
 	if method.Action != "" {
 		m.header["ixcsoft"] = []string{method.Action}
 	}
@@ -43,33 +42,33 @@ func (m *Manager) MakeRequest(method enums.Actions, context basetable.BaseTableM
 
 	switch method {
 	case enums.LIST:
-		m.InsertTable(context)
-		m.InsertBody(context)
+		m.InsertTable(model)
+		m.InsertBody(model)
 		req, err = http.NewRequest(method.Method, m.host, nil)
 		if err != nil {
 			return req, fmt.Errorf("Erro ao listar usuarios: %s", err)
 		}
 
 	case enums.EDIT:
-		m.InsertTable(context)
-		err = m.InsertID(context)
-		err = m.InsertBody(context)
+		m.InsertTable(model)
+		err = m.InsertID(model)
+		err = m.InsertBody(model)
 		req, err = http.NewRequest(method.Method, m.host, nil)
 		if err != nil {
 			return req, fmt.Errorf("Erro ao listar usuarios: %s", err)
 		}
 
 	case enums.INSERT:
-		m.InsertTable(context)
-		m.InsertID(context)
-		m.InsertBody(context)
+		m.InsertTable(model)
+		m.InsertID(model)
+		m.InsertBody(model)
 		req, err = http.NewRequest(method.Method, m.host, nil)
 		if err != nil {
 			return req, fmt.Errorf("Erro ao listar usuarios: %s", err)
 		}
 	case enums.DELETE:
-		m.InsertTable(context)
-		m.InsertID(context)
+		m.InsertTable(model)
+		m.InsertID(model)
 		req, err = http.NewRequest(method.Method, m.host, nil)
 		if err != nil {
 			return req, fmt.Errorf("Erro ao listar usuarios: %s", err)

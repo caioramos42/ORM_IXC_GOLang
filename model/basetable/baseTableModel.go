@@ -2,7 +2,6 @@ package basetable
 
 import (
 	"orm_ixc_go/interfaces"
-	"orm_ixc_go/context/request"
 )
 
 type ModelWithoutID struct{}
@@ -12,17 +11,17 @@ func (m *ModelWithoutID) Error() string {
 }
 
 type BaseTableModel struct {
-	id    *int
-	table string
-	model interfaces.IContextModel
-	manager request.Manager
+	id      *int
+	table   string
+	model   interfaces.IContextModel
+	manager interfaces.IManager
 }
 
-func NewSetModel(context interfaces.IContextModel, manager request.Manager) *BaseTableModel {
+func NewSetModel(context interfaces.IContextModel, manager interfaces.IManager) *BaseTableModel {
 	return &BaseTableModel{
-		id:    nil,
-		table: context.GetTable(),
-		model: context,
+		id:      nil,
+		table:   context.GetTable(),
+		model:   context,
 		manager: manager,
 	}
 }
