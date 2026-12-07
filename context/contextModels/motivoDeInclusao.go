@@ -1,16 +1,45 @@
 package contextmodels
 
-import(
+import (
+	"fmt"
+
 	"orm_ixc_go/interfaces"
+	"orm_ixc_go/model/basetable"
+	mapper "orm_ixc_go/statmants/mappers"
 )
 
-type motivoDeInclusaoContext struct{
-	model interfaces.ITableModel
+const motivoDeInclusaoTable = "cliente_contrato_motivo_inclusao"
+
+type MotivoDeInclusao struct {
+	ID     int    `json:"id"`
+	Ativo  bool   `json:"ativo"`
+	Motivo string `json:"motivo"`
 }
 
-func (m *motivoDeInclusaoContext) Select(){}
-func (m *motivoDeInclusaoContext) Insert(){}
-func (m *motivoDeInclusaoContext) Update(){}
-func (m *motivoDeInclusaoContext) Delete(){}
+type MotivoDeInclusaoContext struct {
+	*basetable.Context[MotivoDeInclusao]
+	Id     *mapper.Field[int]
+	Ativo  *mapper.Field[bool]
+	Motivo *mapper.Field[string]
+}
 
-func NewMotivoDeInclusaoContext(){}
+func NewMotivoDeInclusaoContext(manager interfaces.ISelectManager) (*MotivoDeInclusaoContext, error) {
+	model := &MotivoDeInclusao{}
+	context := basetable.NewContext(
+		motivoDeInclusaoTable,
+		model,
+		manager,
+	)
+	if err := context.AppendFields(); err != nil {
+		return nil, fmt.Errorf("append motivo de inclusão fields: %w", err)
+	}
+
+	result := &MotivoDeInclusaoContext{
+		Context: context,
+	}
+	if err := mapper.InitializeFields(model, result); err != nil {
+		return nil, fmt.Errorf("initialize motivo de inclusão fields: %w", err)
+	}
+
+	return result, nil
+}

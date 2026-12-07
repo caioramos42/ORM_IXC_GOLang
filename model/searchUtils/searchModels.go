@@ -2,19 +2,23 @@ package searchUtils
 
 import (
 	"encoding/json"
+	"fmt"
 	"orm_ixc_go/enums"
-	"orm_ixc_go/interfaces"
 	"orm_ixc_go/utils"
 	"reflect"
 	"strconv"
 	"strings"
 )
 
+type ContextModel interface {
+	GetTable() string
+}
+
 type SearchModel struct {
 	SearchField     string
 	Query           string
 	Oper            enums.Opers
-	ContextModel    interfaces.IContextModel
+	ContextModel    ContextModel
 	SortName        string
 	Amount          int
 	Page            int
@@ -42,14 +46,23 @@ func (s *SearchModel) AppendGridParams(gp GridParam) {
 
 func (s *SearchModel) ToJson() ([]byte, error) {
 	type SearchModelDumped struct {
-		Qtype     string      `json:"qtype"`
-		Query     string      `json:"query"`
-		Oper      string      `json:"oper"`
-		Page      string      `json:"page"`
-		Rp        string      `json:"rp"`
-		Sortname  string      `json:"sortname"`
-		Sortorder string      `json:"sortorder"`
-		GridParam []GridParam `json:"grid_param,omitempty"`
+		Qtype     string `json:"qtype"`
+		Query     string `json:"query"`
+		Oper      string `json:"oper"`
+		Page      string `json:"page"`
+		Rp        string `json:"rp"`
+		Sortname  string `json:"sortname"`
+		Sortorder string `json:"sortorder"`
+		GridParam string `json:"grid_param,omitempty"`
+	}
+
+	var gridParams string
+	if len(s.GridParams) > 0 {
+		serializedGridParams, err := json.Marshal(s.GridParams)
+		if err != nil {
+			return nil, fmt.Errorf("marshal grid parameters: %w", err)
+		}
+		gridParams = string(serializedGridParams)
 	}
 
 	dumped := &SearchModelDumped{
@@ -60,7 +73,7 @@ func (s *SearchModel) ToJson() ([]byte, error) {
 		Rp:        strconv.Itoa(s.Amount),
 		Sortname:  s.SortName,
 		Sortorder: string(enums.Order(s.SortOrder)),
-		GridParam: s.GridParams,
+		GridParam: gridParams,
 	}
 
 	//TODO complete the gridparamenters formated
@@ -96,7 +109,7 @@ func NewSearchModel(
 	searchField string,
 	query []interface{},
 	oper enums.Opers,
-	contextModel interfaces.IContextModel,
+	contextModel ContextModel,
 	sortName string,
 	amount int,
 	page int,

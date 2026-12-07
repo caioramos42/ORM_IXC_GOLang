@@ -111,4 +111,15 @@ func TestSearchModelAppendAndToJson(t *testing.T) {
 	if _, ok := got["grid_param"]; !ok {
 		t.Error("ToJson() should include grid_param")
 	}
+	gridParams, ok := got["grid_param"].(string)
+	if !ok {
+		t.Fatalf("grid_param type = %T; want string", got["grid_param"])
+	}
+	var decodedGridParams []map[string]interface{}
+	if err := json.Unmarshal([]byte(gridParams), &decodedGridParams); err != nil {
+		t.Fatalf("grid_param is not a JSON-encoded list: %v", err)
+	}
+	if got, want := decodedGridParams[0]["TB"], "cliente.ativo"; got != want {
+		t.Errorf("grid_param TB = %v; want %q", got, want)
+	}
 }

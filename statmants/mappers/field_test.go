@@ -33,6 +33,21 @@ func TestGetName(t *testing.T) {
 	}
 }
 
+func TestDefinedFieldCreatesFieldWithStaticMetadata(t *testing.T) {
+	definition := DefineField[int]("cliente.id")
+	field := definition.New(5)
+
+	if got, want := field.Name, "cliente.id"; got != want {
+		t.Errorf("field name = %q; want %q", got, want)
+	}
+	if got, want := field.GetType(), reflect.TypeFor[int](); got != want {
+		t.Errorf("field type = %v; want %v", got, want)
+	}
+	if got, want := field.Get(), 5; got != want {
+		t.Errorf("field value = %d; want %d", got, want)
+	}
+}
+
 func TestFieldOperatorsReturnSearchModels(t *testing.T) {
 	field := NewField("cliente.id", 5)
 	tests := []struct {

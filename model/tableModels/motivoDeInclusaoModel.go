@@ -9,7 +9,7 @@ import (
 
 type motivoDeInclusaoModel struct {
 	tableName string
-	id        *mapper.Field[int] `ixc_field: int`
+	id        *mapper.Field[int]
 	ativo     *mapper.Field[bool]
 	motivo    *mapper.Field[string]
 }
@@ -34,3 +34,5 @@ func (m *motivoDeInclusaoModel) ToJson() ([]byte, error) {
 func (m *motivoDeInclusaoModel) ToClass() (interface{}, error) {
 	return m, nil
 }
+
+

@@ -1,17 +1,142 @@
 package request
 
 import (
+	"bytes"
 	"encoding/base64"
+	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
+	"net/url"
+	"strconv"
+	"strings"
+	"time"
+
 	"orm_ixc_go/enums"
 	"orm_ixc_go/interfaces"
+	"orm_ixc_go/model/searchUtils"
 )
 
 type Manager struct {
-	host   string
-	token  string
-	header http.Header
+	host    string
+	baseURL string
+	token   string
+	header  http.Header
+	client  *http.Client
+}
+
+type listResponse struct {
+	Total   json.RawMessage   `json:"total"`
+	Records []json.RawMessage `json:"registros"`
+}
+
+func (m *Manager) Select(search *searchUtils.SearchModel) ([]json.RawMessage, error) {
+	if m == nil {
+		return nil, fmt.Errorf("manager cannot be nil")
+	}
+	if search == nil {
+		return nil, fmt.Errorf("search model cannot be nil")
+	}
+	table := search.GetTable()
+	if table == "" {
+		return nil, fmt.Errorf("search table cannot be empty")
+	}
+
+	page := search.Page
+	if page <= 0 {
+		page = 1
+	}
+	amount := search.Amount
+	if amount <= 0 {
+		amount = 9999
+	}
+	paginateAll := amount == 9999
+
+	var allRecords []json.RawMessage
+	for {
+		pageSearch := *search
+		pageSearch.Table = table
+		pageSearch.Page = page
+		pageSearch.Amount = amount
+
+		body, err := pageSearch.ToJson()
+		if err != nil {
+			return nil, fmt.Errorf("encode IXC search request: %w", err)
+		}
+
+		endpoint := strings.TrimRight(m.baseURL, "/") + "/" + url.PathEscape(table)
+		request, err := http.NewRequest(http.MethodPost, endpoint, bytes.NewReader(body))
+		if err != nil {
+			return nil, fmt.Errorf("create IXC search request: %w", err)
+		}
+		request.Header = m.header.Clone()
+		if request.Header == nil {
+			request.Header = make(http.Header)
+		}
+		request.Header.Set("ixcsoft", string(enums.LIST.Action))
+
+		client := m.client
+		if client == nil {
+			client = http.DefaultClient
+		}
+		response, err := client.Do(request)
+		if err != nil {
+			return nil, fmt.Errorf("send IXC search request: %w", err)
+		}
+
+		responseBody, readErr := io.ReadAll(response.Body)
+		closeErr := response.Body.Close()
+		if readErr != nil {
+			return nil, fmt.Errorf("read IXC search response: %w", readErr)
+		}
+		if closeErr != nil {
+			return nil, fmt.Errorf("close IXC search response: %w", closeErr)
+		}
+		if response.StatusCode < http.StatusOK || response.StatusCode >= http.StatusMultipleChoices {
+			return nil, fmt.Errorf("IXC search returned HTTP %d", response.StatusCode)
+		}
+
+		var result listResponse
+		if err := json.Unmarshal(responseBody, &result); err != nil {
+			return nil, fmt.Errorf("decode IXC search response: %w", err)
+		}
+		allRecords = append(allRecords, result.Records...)
+		if !paginateAll || len(result.Records) == 0 {
+			break
+		}
+
+		total, hasTotal, err := parseTotal(result.Total)
+		if err != nil {
+			return nil, err
+		}
+		if hasTotal && len(allRecords) >= total {
+			break
+		}
+		if !hasTotal && len(result.Records) < amount {
+			break
+		}
+		page++
+	}
+
+	return allRecords, nil
+}
+
+func parseTotal(raw json.RawMessage) (int, bool, error) {
+	if len(raw) == 0 || string(raw) == "null" {
+		return 0, false, nil
+	}
+	var total int
+	if err := json.Unmarshal(raw, &total); err == nil {
+		return total, true, nil
+	}
+	var value string
+	if err := json.Unmarshal(raw, &value); err == nil {
+		total, err = strconv.Atoi(value)
+		if err == nil {
+			return total, true, nil
+		}
+	}
+	return 0, false, fmt.Errorf("IXC search response has an invalid total value")
 }
 
 func (m *Manager) InsertTable(model interfaces.ITableModel) {
@@ -81,16 +206,23 @@ func NewManager(
 	host string,
 	token string,
 ) *Manager {
-	formated_host := fmt.Sprintf("https://{%s}/webservice/v1/", host)
-	base64Token := base64.StdEncoding.EncodeToString([]byte(token))
-	formated_header_token := fmt.Sprintf("Basic %s", base64Token)
-	formated_header := map[string][]string{
-		"Authorization": {formated_header_token},
-		"Content-Type":  {"application/json"},
+	formattedHost := strings.TrimRight(host, "/")
+	if !strings.Contains(formattedHost, "://") {
+		formattedHost = "https://" + formattedHost
 	}
+	if !strings.HasSuffix(formattedHost, "/webservice/v1") {
+		formattedHost += "/webservice/v1"
+	}
+	base64Token := base64.StdEncoding.EncodeToString([]byte(token))
+	header := make(http.Header)
+	header.Set("Authorization", fmt.Sprintf("Basic %s", base64Token))
+	header.Set("Content-Type", "application/json")
+	header.Set("Accept", "application/json")
 	return &Manager{
-		host:   formated_host,
-		token:  token,
-		header: formated_header,
+		host:    formattedHost,
+		baseURL: formattedHost,
+		token:   token,
+		header:  header,
+		client:  &http.Client{Timeout: 30 * time.Second},
 	}
 }

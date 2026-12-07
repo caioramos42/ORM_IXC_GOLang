@@ -1,8 +1,10 @@
 package mappers
 
 import (
+	"fmt"
 	"reflect"
 	"strings"
+
 	"orm_ixc_go/enums"
 	"orm_ixc_go/model/searchUtils"
 	"orm_ixc_go/utils"
@@ -14,20 +16,34 @@ type DefinedField[T any] struct {
 	Type  reflect.Type
 }
 
+func DefineField[T any](name string) *DefinedField[T] {
+	return &DefinedField[T]{
+		Name: name,
+		Type: reflect.TypeFor[T](),
+	}
+}
+
 func (f *DefinedField[T]) Get() T {
 	return f.Value
+}
+
+func (f *DefinedField[T]) New(value T) *Field[T] {
+	return &Field[T]{
+		Name:       f.Name,
+		Value:      value,
+		definition: f,
+	}
 }
 
 type Field[T any] struct {
 	Name  string
 	Value T
+
+	definition *DefinedField[T]
 }
 
 func NewField[T any](name string, value T) *Field[T] {
-	return &Field[T]{
-		Name:  name,
-		Value: value,
-	}
+	return DefineField[T](name).New(value)
 }
 
 func (f *Field[T]) Get() T {
@@ -35,7 +51,24 @@ func (f *Field[T]) Get() T {
 }
 
 func (f *Field[T]) GetType() reflect.Type {
-	return reflect.TypeOf((*T)(nil)).Elem()
+	if f.definition != nil {
+		return f.definition.Type
+	}
+	return reflect.TypeFor[T]()
+}
+
+func (f *Field[T]) InitAny(name string, value any) error {
+	if f == nil {
+		return fmt.Errorf("cannot initialize nil field")
+	}
+
+	typedValue, ok := value.(T)
+	if !ok {
+		return fmt.Errorf("invalid type for field %s: got %T, want %s", name, value, reflect.TypeFor[T]())
+	}
+
+	*f = *NewField(name, typedValue)
+	return nil
 }
 
 func (f *Field[T]) GetName(value T) string {
