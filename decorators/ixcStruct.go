@@ -2,9 +2,18 @@ package decorators
 
 import (
 	"encoding/json"
+	"fmt"
 	"reflect"
 	"unsafe"
 )
+
+func Printable(value any) (string, error) {
+	data, err := json.Marshal(value)
+	if err != nil {
+		return "", fmt.Errorf("print value: %w", err)
+	}
+	return string(data), nil
+}
 
 func ToMap[T any](p *T) map[string]any {
 	if p == nil {

@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 
+	"orm_ixc_go/decorators"
 	"orm_ixc_go/interfaces"
 	"orm_ixc_go/model/searchUtils"
 )
@@ -108,6 +109,13 @@ func unmarshalIXCValue(data []byte, target reflect.Value) error {
 	if !target.CanSet() {
 		return fmt.Errorf("target value cannot be set")
 	}
+	if target.Kind() == reflect.Pointer && isNumericKind(target.Type().Elem().Kind()) {
+		var value string
+		if err := json.Unmarshal(data, &value); err == nil && strings.TrimSpace(value) == "" {
+			target.SetZero()
+			return nil
+		}
+	}
 	if err := json.Unmarshal(data, target.Addr().Interface()); err == nil {
 		return nil
 	}
@@ -163,6 +171,17 @@ func unmarshalIXCValue(data []byte, target reflect.Value) error {
 	return nil
 }
 
+func isNumericKind(kind reflect.Kind) bool {
+	switch kind {
+	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64,
+		reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64, reflect.Uintptr,
+		reflect.Float32, reflect.Float64:
+		return true
+	default:
+		return false
+	}
+}
+
 func (c *Context[T]) AppendFields() error {
 	if c == nil || c.model == nil {
 		return fmt.Errorf("cannot read fields from a nil model")
@@ -209,6 +228,13 @@ func (c *Context[T]) GetTable() string {
 
 func (c *Context[T]) ToJson() ([]byte, error) {
 	return json.Marshal(c.model)
+}
+
+func (c *Context[T]) Printable(value any) (string, error) {
+	if c == nil {
+		return "", fmt.Errorf("cannot print with a nil context")
+	}
+	return decorators.Printable(value)
 }
 
 func (c *Context[T]) ToClass() (interface{}, error) {

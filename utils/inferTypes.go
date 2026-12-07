@@ -2,6 +2,7 @@ package utils
 
 import (
 	"fmt"
+	"reflect"
 	"strconv"
 )
 
@@ -10,6 +11,26 @@ type Stringer interface {
 }
 
 func ToString(a interface{}) string {
+	if stringer, ok := a.(Stringer); ok {
+		return stringer.ToString()
+	}
+
+	value := reflect.ValueOf(a)
+	for value.IsValid() && value.Kind() == reflect.Pointer {
+		if value.IsNil() {
+			return "<nil>"
+		}
+		value = value.Elem()
+		if value.CanInterface() {
+			if stringer, ok := value.Interface().(Stringer); ok {
+				return stringer.ToString()
+			}
+		}
+	}
+	if value.IsValid() && value.CanInterface() {
+		a = value.Interface()
+	}
+
 	switch v := a.(type) {
 	case Stringer:
 		return v.ToString()

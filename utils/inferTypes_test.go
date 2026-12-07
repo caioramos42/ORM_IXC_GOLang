@@ -22,6 +22,8 @@ func TestToString(t *testing.T) {
 		{name: "float32", in: float32(1.5), want: "1.50"},
 		{name: "float64", in: 2.25, want: "2.25"},
 		{name: "string", in: "text", want: "text"},
+		{name: "integer pointer", in: intPointer(42), want: "42"},
+		{name: "nil integer pointer", in: (*int)(nil), want: "<nil>"},
 		{name: "default", in: []int{1, 2}, want: "[1 2]"},
 	}
 
@@ -32,4 +34,8 @@ func TestToString(t *testing.T) {
 			}
 		})
 	}
+}
+
+func intPointer(value int) *int {
+	return &value
 }

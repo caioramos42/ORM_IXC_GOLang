@@ -35,4 +35,6 @@ func (m *motivoDeInclusaoModel) ToClass() (interface{}, error) {
 	return m, nil
 }
 
-
+func (m *motivoDeInclusaoModel) Printable(value any) (string, error) {
+	return decorator.Printable(value)
+}

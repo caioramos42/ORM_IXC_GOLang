@@ -107,3 +107,13 @@ func TestFieldOperatorsReturnSearchModels(t *testing.T) {
 		t.Errorf("NotBetween second parameter = %q; want %q", got, want)
 	}
 }
+
+func TestPointerFieldEqualsUsesPointedValue(t *testing.T) {
+	value := 42
+	field := NewField("radusuarios.id", &value)
+
+	search := field.Equals(&value)
+	if got, want := search.Query, "42"; got != want {
+		t.Errorf("pointer field query = %q; want %q", got, want)
+	}
+}

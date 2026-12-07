@@ -22,6 +22,11 @@ func (c *testContextModel) ToClass() (interface{}, error) {
 	return c, nil
 }
 
+func (c *testContextModel) Printable(value any) (string, error) {
+	data, err := json.Marshal(value)
+	return string(data), err
+}
+
 func TestCheckTypeOfQuery(t *testing.T) {
 	got, err := checkTypeOfQuery([]interface{}{"Jo", "ao"})
 	if err != nil {

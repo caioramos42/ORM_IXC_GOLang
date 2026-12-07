@@ -10,6 +10,12 @@ type testModel struct {
 	Count int    `json:"count"`
 }
 
+type printableTestModel struct {
+	ID     *int     `json:"id"`
+	Name   *string  `json:"name"`
+	Values []*int   `json:"values"`
+}
+
 func TestToMap(t *testing.T) {
 	model := testModel{Name: "orm", Count: 3}
 	got := ToMap(&model)
@@ -35,6 +41,25 @@ func TestToJSON(t *testing.T) {
 	}
 	if got["Name"] != "orm" {
 		t.Errorf("JSON Name = %v; want orm", got["Name"])
+	}
+}
+
+func TestPrintableDereferencesNestedPointers(t *testing.T) {
+	id := 42
+	name := "orm"
+	value := 7
+	model := printableTestModel{
+		ID:     &id,
+		Name:   &name,
+		Values: []*int{&value, nil},
+	}
+
+	got, err := Printable(model)
+	if err != nil {
+		t.Fatalf("Printable() error = %v", err)
+	}
+	if want := `{"id":42,"name":"orm","values":[7,null]}`; got != want {
+		t.Errorf("Printable() = %s; want %s", got, want)
 	}
 }
 
