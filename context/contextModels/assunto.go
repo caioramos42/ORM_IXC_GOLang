@@ -209,7 +209,7 @@ type AssuntoContext struct {
 	Id_msg_omnichannel_deslocamento                *mapper.Field[int]
 }
 
-func NewAssuntoContext(manager interfaces.IRequestManager) (*AssuntoContext, error) {
+func NewAssuntoContext(manager interfaces.ISelectManager) (*AssuntoContext, error) {
 	model := &Assunto{}
 	context := basetable.NewContext(
 		assuntoTable,

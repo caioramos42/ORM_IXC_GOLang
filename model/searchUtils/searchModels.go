@@ -40,8 +40,8 @@ func (s *SearchModel) GetTable() string {
 }
 
 // TODO complete de append grid params
-func (s *SearchModel) AppendGridParams(gp GridParam) {
-	s.GridParams = append(s.GridParams, gp)
+func (s *SearchModel) AppendGridParams(gp ...GridParam) {
+	s.GridParams = append(s.GridParams, gp...)
 }
 
 func (s *SearchModel) ToJson() ([]byte, error) {
