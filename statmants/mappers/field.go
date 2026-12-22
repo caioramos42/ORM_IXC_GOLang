@@ -2,10 +2,10 @@ package mappers
 
 import (
 	"fmt"
-	"orm_ixc_go/enums"
-	"orm_ixc_go/model/searchUtils"
-	searchInterfaces "orm_ixc_go/model/searchUtils/searchInterfaces"
-	"orm_ixc_go/utils"
+	"github.com/caioramos42/ORM_IXC_GOLang/enums"
+	"github.com/caioramos42/ORM_IXC_GOLang/model/searchUtils"
+	searchInterfaces "github.com/caioramos42/ORM_IXC_GOLang/model/searchUtils/searchInterfaces"
+	"github.com/caioramos42/ORM_IXC_GOLang/utils"
 	"reflect"
 	"strings"
 )

@@ -2,9 +2,9 @@ package logicoperators
 
 import (
 	"fmt"
-	"orm_ixc_go/enums"
-	"orm_ixc_go/model/searchUtils"
-	inner "orm_ixc_go/model/searchUtils/searchInterfaces"
+	"github.com/caioramos42/ORM_IXC_GOLang/enums"
+	"github.com/caioramos42/ORM_IXC_GOLang/model/searchUtils"
+	inner "github.com/caioramos42/ORM_IXC_GOLang/model/searchUtils/searchInterfaces"
 )
 
 func OR(firstSearch *searchUtils.SearchModel, lastSearches ...*searchUtils.SearchModel) *searchUtils.SearchModel {

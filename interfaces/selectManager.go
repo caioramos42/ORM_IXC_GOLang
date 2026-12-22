@@ -2,7 +2,7 @@ package interfaces
 
 import (
 	"encoding/json"
-	"orm_ixc_go/model/searchUtils"
+	"github.com/caioramos42/ORM_IXC_GOLang/model/searchUtils"
 )
 
 type ISelectManager interface {

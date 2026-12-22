@@ -8,11 +8,11 @@ import (
 	"strconv"
 	"strings"
 
-	"orm_ixc_go/enums"
-	"orm_ixc_go/interfaces"
-	"orm_ixc_go/model/searchUtils"
-	inner "orm_ixc_go/model/searchUtils/searchInterfaces"
-	"orm_ixc_go/utils"
+	"github.com/caioramos42/ORM_IXC_GOLang/enums"
+	"github.com/caioramos42/ORM_IXC_GOLang/interfaces"
+	"github.com/caioramos42/ORM_IXC_GOLang/model/searchUtils"
+	inner "github.com/caioramos42/ORM_IXC_GOLang/model/searchUtils/searchInterfaces"
+	"github.com/caioramos42/ORM_IXC_GOLang/utils"
 )
 
 type SelectContext[T any] interface {

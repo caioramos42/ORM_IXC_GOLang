@@ -7,9 +7,9 @@ import (
 	"strconv"
 	"strings"
 
-	"orm_ixc_go/decorators"
-	"orm_ixc_go/interfaces"
-	"orm_ixc_go/model/searchUtils"
+	"github.com/caioramos42/ORM_IXC_GOLang/decorators"
+	"github.com/caioramos42/ORM_IXC_GOLang/interfaces"
+	"github.com/caioramos42/ORM_IXC_GOLang/model/searchUtils"
 )
 
 type FieldMetadata struct {

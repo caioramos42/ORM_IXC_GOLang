@@ -3,9 +3,9 @@ package contextmodels
 import (
 	"fmt"
 
-	"orm_ixc_go/interfaces"
-	"orm_ixc_go/model/basetable"
-	mapper "orm_ixc_go/statmants/mappers"
+	"github.com/caioramos42/ORM_IXC_GOLang/interfaces"
+	"github.com/caioramos42/ORM_IXC_GOLang/model/basetable"
+	mapper "github.com/caioramos42/ORM_IXC_GOLang/statmants/mappers"
 )
 
 const clienteTable = "cliente"

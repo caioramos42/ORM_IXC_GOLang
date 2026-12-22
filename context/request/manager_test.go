@@ -3,10 +3,10 @@ package request
 import (
 	"encoding/base64"
 	"encoding/json"
+	"github.com/caioramos42/ORM_IXC_GOLang/enums"
+	"github.com/caioramos42/ORM_IXC_GOLang/model/searchUtils"
 	"net/http"
 	"net/http/httptest"
-	"orm_ixc_go/enums"
-	"orm_ixc_go/model/searchUtils"
 	"reflect"
 	"strconv"
 	"testing"

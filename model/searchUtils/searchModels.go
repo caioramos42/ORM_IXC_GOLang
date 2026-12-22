@@ -3,9 +3,9 @@ package searchUtils
 import (
 	"encoding/json"
 	"fmt"
-	"orm_ixc_go/enums"
-	inner "orm_ixc_go/model/searchUtils/searchInterfaces"
-	"orm_ixc_go/utils"
+	"github.com/caioramos42/ORM_IXC_GOLang/enums"
+	inner "github.com/caioramos42/ORM_IXC_GOLang/model/searchUtils/searchInterfaces"
+	"github.com/caioramos42/ORM_IXC_GOLang/utils"
 	"reflect"
 	"strconv"
 	"strings"

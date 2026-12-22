@@ -1,10 +1,10 @@
 package tablemodels
 
 import (
-	decorator "orm_ixc_go/decorators"
-	"orm_ixc_go/interfaces"
-	"orm_ixc_go/model/basetable"
-	mapper "orm_ixc_go/statmants/mappers"
+	decorator "github.com/caioramos42/ORM_IXC_GOLang/decorators"
+	"github.com/caioramos42/ORM_IXC_GOLang/interfaces"
+	"github.com/caioramos42/ORM_IXC_GOLang/model/basetable"
+	mapper "github.com/caioramos42/ORM_IXC_GOLang/statmants/mappers"
 )
 
 type motivoDeInclusaoModel struct {

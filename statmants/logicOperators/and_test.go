@@ -2,9 +2,9 @@ package logicoperators
 
 import (
 	"encoding/json"
+	"github.com/caioramos42/ORM_IXC_GOLang/enums"
+	"github.com/caioramos42/ORM_IXC_GOLang/model/searchUtils"
 	"testing"
-	"orm_ixc_go/enums"
-	"orm_ixc_go/model/searchUtils"
 )
 
 func TestANDSerializesAdditionalConditionsInGridParamString(t *testing.T) {

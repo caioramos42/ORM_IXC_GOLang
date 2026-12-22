@@ -4,9 +4,9 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"orm_ixc_go/decorators"
-	"orm_ixc_go/enums"
-	"orm_ixc_go/utils"
+	"github.com/caioramos42/ORM_IXC_GOLang/decorators"
+	"github.com/caioramos42/ORM_IXC_GOLang/enums"
+	"github.com/caioramos42/ORM_IXC_GOLang/utils"
 )
 
 type GridParam struct {

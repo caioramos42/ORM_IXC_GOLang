@@ -1,7 +1,7 @@
 package basetable
 
 import (
-	"orm_ixc_go/interfaces"
+	"github.com/caioramos42/ORM_IXC_GOLang/interfaces"
 )
 
 type ModelWithoutID struct{}

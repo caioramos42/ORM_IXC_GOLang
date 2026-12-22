@@ -5,11 +5,11 @@ import (
 	"errors"
 	"testing"
 
-	contextmodels "orm_ixc_go/context/contextModels"
-	"orm_ixc_go/enums"
-	"orm_ixc_go/model/basetable"
-	"orm_ixc_go/model/searchUtils"
-	"orm_ixc_go/statmants/mappers"
+	contextmodels "github.com/caioramos42/ORM_IXC_GOLang/context/contextModels"
+	"github.com/caioramos42/ORM_IXC_GOLang/enums"
+	"github.com/caioramos42/ORM_IXC_GOLang/model/basetable"
+	"github.com/caioramos42/ORM_IXC_GOLang/model/searchUtils"
+	"github.com/caioramos42/ORM_IXC_GOLang/statmants/mappers"
 )
 
 type selectTestModel struct {

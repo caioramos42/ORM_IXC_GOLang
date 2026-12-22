@@ -1,8 +1,8 @@
 package interfaces
 
 import (
+	"github.com/caioramos42/ORM_IXC_GOLang/enums"
 	"net/http"
-	"orm_ixc_go/enums"
 )
 
 type IManager interface {

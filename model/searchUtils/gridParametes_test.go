@@ -2,7 +2,7 @@ package searchUtils
 
 import (
 	"encoding/json"
-	"orm_ixc_go/enums"
+	"github.com/caioramos42/ORM_IXC_GOLang/enums"
 	"strings"
 	"testing"
 )

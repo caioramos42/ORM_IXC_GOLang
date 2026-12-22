@@ -2,10 +2,10 @@ package contextmodels
 
 import (
 	"fmt"
-	assuntoEnums "orm_ixc_go/enums/assunto"
-	"orm_ixc_go/interfaces"
-	"orm_ixc_go/model/basetable"
-	mapper "orm_ixc_go/statmants/mappers"
+	assuntoEnums "github.com/caioramos42/ORM_IXC_GOLang/enums/assunto"
+	"github.com/caioramos42/ORM_IXC_GOLang/interfaces"
+	"github.com/caioramos42/ORM_IXC_GOLang/model/basetable"
+	mapper "github.com/caioramos42/ORM_IXC_GOLang/statmants/mappers"
 )
 
 const assuntoTable = "su_oss_assunto"

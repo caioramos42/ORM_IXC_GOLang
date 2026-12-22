@@ -1,5 +1,5 @@
 package assunto
 
-import "orm_ixc_go/enums"
+import "github.com/caioramos42/ORM_IXC_GOLang/enums"
 
 type ContratoObrigatorioEnum = enums.BooleanEnum

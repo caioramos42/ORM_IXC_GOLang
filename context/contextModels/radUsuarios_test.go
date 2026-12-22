@@ -3,7 +3,7 @@ package contextmodels
 import (
 	"testing"
 
-	"orm_ixc_go/context/request"
+	"github.com/caioramos42/ORM_IXC_GOLang/context/request"
 )
 
 func TestNewRadUsuariosContextInitializesFullSchema(t *testing.T) {

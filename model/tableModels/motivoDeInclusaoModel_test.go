@@ -3,8 +3,8 @@ package tablemodels
 import (
 	"testing"
 
-	"orm_ixc_go/context/request"
-	"orm_ixc_go/model/basetable"
+	"github.com/caioramos42/ORM_IXC_GOLang/context/request"
+	"github.com/caioramos42/ORM_IXC_GOLang/model/basetable"
 )
 
 func newMotivoDeInclusaoModel() *basetable.BaseTableModel {

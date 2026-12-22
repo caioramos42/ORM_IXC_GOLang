@@ -1,8 +1,8 @@
 package interfaces
 
 import (
-	"orm_ixc_go/enums"
-	"orm_ixc_go/model/searchUtils"
+	"github.com/caioramos42/ORM_IXC_GOLang/enums"
+	"github.com/caioramos42/ORM_IXC_GOLang/model/searchUtils"
 	"reflect"
 )
 

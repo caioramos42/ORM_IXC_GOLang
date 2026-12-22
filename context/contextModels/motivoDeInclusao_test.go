@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	"orm_ixc_go/context/request"
-	"orm_ixc_go/interfaces"
+	"github.com/caioramos42/ORM_IXC_GOLang/context/request"
+	"github.com/caioramos42/ORM_IXC_GOLang/interfaces"
 )
 
 func TestMotivoDeInclusaoContextImplementsContextModel(t *testing.T) {

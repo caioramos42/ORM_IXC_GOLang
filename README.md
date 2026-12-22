@@ -1,73 +1,247 @@
 # ORM IXC Go
 
-ORM em Go para consultas à API webservice do IXC.
+ORM em Go para consultar a API de webservice do IXC. O pacote monta buscas, envia requisições `POST` para `/webservice/v1/{tabela}` e converte os registros recebidos em modelos Go.
+
+## Instalação
+
+Adicione o módulo ao seu projeto:
+
+```powershell
+go get github.com/caioramos42/ORM_IXC_GOLang@latest
+```
+
+Importe os pacotes necessários no código:
+
+```go
+import (
+	"github.com/caioramos42/ORM_IXC_GOLang/context/contextModels"
+	"github.com/caioramos42/ORM_IXC_GOLang/context/request"
+	crud "github.com/caioramos42/ORM_IXC_GOLang/statmants/CRUD"
+)
+```
 
 ## Requisitos
 
-- Go 1.26.1 ou compatível com a versão declarada em `go.mod`.
-- Acesso à API IXC e um token válido.
+- Go na versão declarada em `go.mod` (Go 1.26.1).
+- Acesso ao webservice do IXC e um token com permissão de consulta nas tabelas usadas.
 
 ## Configuração
 
-Crie um arquivo `.env` na raiz do projeto:
+Crie um arquivo `.env` na raiz do módulo:
 
 ```env
-IXC_HOST=seu-host-ixc
+IXC_HOST=ixc.exemplo.com.br
 IXC_TOKEN=seu-token
 ```
 
-Não versione o `.env` nem compartilhe o token. O carregador preserva variáveis que já estejam definidas no ambiente. O `Manager` adiciona `https://` e `/webservice/v1` quando não forem informados no host.
+O host pode ser informado com ou sem `https://`. O manager acrescenta `/webservice/v1` quando esse caminho ainda não estiver presente. Variáveis já definidas no ambiente têm precedência sobre o arquivo `.env`.
 
-## Executar o exemplo
+Não versione o `.env` nem compartilhe o token.
 
-O exemplo de `main.go` carrega o `.env` e faz um SELECT na tabela de motivos de inclusão:
+## Criar um manager e um contexto
 
-```powershell
-go run .
-```
-
-## SELECT
-
-Os contextos recebem o manager no construtor e expõem os campos tipados usados nas condições. Exemplo com `radusuarios`:
+O manager implementa as chamadas HTTP. Cada contexto representa uma tabela e expõe campos tipados para montar filtros:
 
 ```go
-manager := request.NewManager(os.Getenv("IXC_HOST"), os.Getenv("IXC_TOKEN"))
+package main
 
-ctx, err := contextmodels.NewRadUsuariosContext(manager)
-if err != nil {
-    return err
-}
+import (
+	"log"
+	"os"
 
-usuarios, err := crud.Select(ctx).
-    Where(ctx.Login.Equals("usuario.exemplo")).
-    Limit(10).
-    Execute()
-if err != nil {
-    return err
+	"github.com/caioramos42/ORM_IXC_GOLang/context/contextModels"
+	"github.com/caioramos42/ORM_IXC_GOLang/context/request"
+	crud "github.com/caioramos42/ORM_IXC_GOLang/statmants/CRUD"
+	"github.com/caioramos42/ORM_IXC_GOLang/utils"
+)
+
+func main() {
+	if err := utils.LoadDotEnv(".env"); err != nil {
+		log.Fatal(err)
+	}
+
+	manager := request.NewManager(
+		os.Getenv("IXC_HOST"),
+		os.Getenv("IXC_TOKEN"),
+	)
+
+	usuarios, err := contextmodels.NewRadUsuariosContext(manager)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	resultados, err := crud.Select(usuarios).
+		Where(usuarios.IdGrupo.Equals(454)).
+		Limit(20).
+		Execute()
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Printf("registros encontrados: %d", len(resultados))
 }
 ```
 
-Também estão disponíveis:
+`Execute` retorna `[]T`, onde `T` é o modelo do contexto escolhido.
 
-| Contexto | Tabela IXC | Modelo de resposta |
+## Contextos disponíveis
+
+| Construtor | Tabela IXC | Modelo |
 | --- | --- | --- |
 | `NewRadUsuariosContext` | `radusuarios` | `RadUsuariosModel` |
+| `NewClienteContext` | `cliente` | `ClienteModel` |
 | `NewClienteFibraContext` | `radpop_radio_cliente_fibra` | `ClienteFibraModel` |
 | `NewMotivoDeInclusaoContext` | `cliente_contrato_motivo_inclusao` | `MotivoDeInclusao` |
+| `NewAssuntoContext` | `su_oss_assunto` | `Assunto` |
 
-Os modelos de `radusuarios` e de fibra seguem os campos do projeto legado. Campos opcionais são representados por ponteiros; valores numéricos opcionais vazios recebidos do IXC são decodificados como `nil`. Os códigos de enumeração do IXC são mantidos como strings.
+Os modelos `radusuarios` e `cliente` incluem os campos usados nos exemplos de `Inner`. Nos modelos de `radusuarios`, campos numéricos opcionais são ponteiros; confira se o ponteiro é `nil` antes de desreferenciá-lo.
 
-O builder de SELECT oferece `Where`, `Limit`, `Page`, `OrderBy` e `Execute`. Os campos tipados oferecem operadores como `Equals`, `Like`, `In`, `MoreThan`, `LastThan` e `Between`.
+## Operadores de campo
 
-Os contextos implementam `IContextModel.Printable(valor)`, que delega a serialização ao decorator e retorna JSON com os valores apontados em vez dos endereços de memória. Por exemplo, use `ctx.Printable(resultados)` para imprimir os registros de uma consulta.
+Os campos tipados oferecem operadores como `Equals`, `Different`, `Like`, `NotLike`, `In`, `NotIn`, `MoreThan`, `MoreThanEquals`, `LastThan`, `LastThanEqual`, `Between` e `NotBetween`.
 
-## Manager e logs
+```go
+// Busca por igualdade
+porGrupo := usuarios.IdGrupo.Equals(454)
 
-O manager envia as consultas como POST para `/webservice/v1/{tabela}`. Para depuração, registra método, URL, cabeçalhos relevantes e corpo da requisição; o cabeçalho `Authorization` não é registrado. O corpo pode conter os valores dos filtros usados na consulta.
+// Lista de valores: os tipos precisam corresponder ao tipo do campo
+ids := usuarios.Id.In(10, 20, 30)
+
+// Comparação de texto
+porLogin := usuarios.Login.Like("%exemplo%")
+
+// Intervalo
+porFaixa := usuarios.IdGrupo.Between(100, 200)
+```
+
+Os métodos de campo produzem condições; passe-as a `Where` para executar a busca:
+
+```go
+resultados, err := crud.Select(usuarios).
+	Where(usuarios.IdGrupo.Equals(454)).
+	Limit(100).
+	Page(1).
+	OrderBy("id", enums.DESC).
+	Execute()
+```
+
+`Limit` define o tamanho máximo da página e `Page` escolhe a página. Sem limite explícito, o builder usa `9999` e o manager pagina os resultados até completar a consulta.
+
+## Combinar condições
+
+Passe várias condições a `Where` para combiná-las com `AND`:
+
+```go
+resultados, err := crud.Select(usuarios).
+	Where(
+		usuarios.IdGrupo.Equals(454),
+		usuarios.Login.Like("%suporte%"),
+	).
+	Execute()
+```
+
+Para combinar condições com `AND` ou `OR`, use `logicoperators`:
+
+```go
+import logicoperators "github.com/caioramos42/ORM_IXC_GOLang/statmants/logicOperators"
+
+condicao := logicoperators.OR(
+	usuarios.Id.Equals(new(37)),
+	usuarios.IdGrupo.Equals(454),
+)
+
+resultados, err := crud.Select(usuarios).Where(condicao).Execute()
+```
+
+As condições são enviadas no formato `grid_param` do IXC. `AND` e `OR` definem a ligação das condições adicionadas; não conte com agrupamento arbitrário de expressões aninhadas.
+
+## Relação entre tabelas com `Inner`
+
+`Inner` faz a busca principal, usa os valores do campo de origem para consultar o campo relacionado com `IN`, aplica a condição adicional à tabela de destino e mantém os registros de origem que encontram correspondência.
+
+```go
+import "github.com/caioramos42/ORM_IXC_GOLang/statmants/mappers"
+
+usuarios, err := contextmodels.NewRadUsuariosContext(manager)
+if err != nil {
+	return err
+}
+clientes, err := contextmodels.NewClienteContext(manager)
+if err != nil {
+	return err
+}
+
+resultado, err := crud.Select(usuarios).
+	Where(usuarios.IdGrupo.Equals(454)).
+	Inner(
+		clientes,
+		mappers.NewInner(usuarios.IdCliente, clientes.Id),
+		clientes.Razao.Like("%"),
+	).
+	Execute()
+```
+
+O exemplo relaciona `radusuarios.id_cliente` a `cliente.id` e exige que `cliente.razao` corresponda ao filtro. Os dois campos de `NewInner` podem ter tipos Go diferentes, desde que representem valores comparáveis na relação.
+
+O modelo `RadUsuariosModel` preserva os campos relacionados para exportação. CSV e Excel os nomeiam com o prefixo da tabela, por exemplo `cliente.id` e `cliente.razao`.
+
+## Exportar resultados
+
+Os utilitários exportam slices de structs para CSV, XLSX e JSON:
+
+```go
+csvData, err := utils.ToCSV(resultado)
+if err != nil {
+	return err
+}
+
+excelData, err := utils.ToExcel(resultado)
+if err != nil {
+	return err
+}
+
+jsonData, err := utils.ToJSON(resultado)
+if err != nil {
+	return err
+}
+
+if err := os.MkdirAll("exports", 0755); err != nil {
+	return err
+}
+if err := os.WriteFile("exports/usuarios.csv", csvData, 0600); err != nil {
+	return err
+}
+if err := os.WriteFile("exports/usuarios.xlsx", excelData, 0600); err != nil {
+	return err
+}
+if err := os.WriteFile("exports/usuarios.json", jsonData, 0600); err != nil {
+	return err
+}
+```
+
+Para imprimir os valores de um modelo sem endereços de ponteiros, use `Printable` do contexto:
+
+```go
+texto, err := usuarios.Printable(resultado)
+if err != nil {
+	return err
+}
+fmt.Println(texto)
+```
+
+## Exemplo incluído
+
+`examples/basic/main.go` carrega `.env`, consulta `radusuarios` do grupo `454`, aplica um `Inner` em `cliente` e grava os resultados em `exports/rad_usuarios.csv`, `exports/rad_usuarios.xlsx` e `exports/rad_usuarios.json`.
+
+Execute com:
+
+```powershell
+go run ./examples/basic
+```
+
+O manager registra método, URL, cabeçalho `ixcsoft` e corpo da busca para depuração. O token de autorização não é registrado; o corpo pode conter valores dos filtros usados na consulta.
 
 ## Testes
-
-Execute a suíte do projeto com:
 
 ```powershell
 go test ./...
