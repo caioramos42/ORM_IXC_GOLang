@@ -2,12 +2,12 @@ package mappers
 
 import (
 	"fmt"
-	"reflect"
-	"strings"
-
 	"orm_ixc_go/enums"
 	"orm_ixc_go/model/searchUtils"
+	searchInterfaces "orm_ixc_go/model/searchUtils/searchInterfaces"
 	"orm_ixc_go/utils"
+	"reflect"
+	"strings"
 )
 
 type DefinedField[T any] struct {
@@ -36,9 +36,8 @@ func (f *DefinedField[T]) New(value T) *Field[T] {
 }
 
 type Field[T any] struct {
-	Name  string
-	Value T
-
+	Name       string
+	Value      T
 	definition *DefinedField[T]
 }
 
@@ -46,8 +45,19 @@ func NewField[T any](name string, value T) *Field[T] {
 	return DefineField[T](name).New(value)
 }
 
+func NewInner[T1, T2 any](field1 *Field[T1], field2 *Field[T2]) *searchInterfaces.Inner[T1, T2] {
+	return searchInterfaces.NewInner[T1, T2](field1, field2)
+}
+
 func (f *Field[T]) Get() T {
 	return f.Value
+}
+
+func (f *Field[T]) FieldName() string {
+	if f == nil {
+		return ""
+	}
+	return f.Name
 }
 
 func (f *Field[T]) GetType() reflect.Type {

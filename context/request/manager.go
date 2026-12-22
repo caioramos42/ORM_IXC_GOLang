@@ -108,7 +108,19 @@ func (m *Manager) Select(search *searchUtils.SearchModel) ([]json.RawMessage, er
 
 		var result listResponse
 		if err := json.Unmarshal(responseBody, &result); err != nil {
-			return nil, fmt.Errorf("decode IXC search response: %w", err)
+			contentType := response.Header.Get("Content-Type")
+			preview := strings.TrimSpace(string(responseBody))
+			if len(preview) > 240 {
+				preview = preview[:240] + "..."
+			}
+			return nil, fmt.Errorf(
+				"decode IXC search response from %s (HTTP %d, content-type %q): %w; response starts with %q",
+				endpoint,
+				response.StatusCode,
+				contentType,
+				err,
+				preview,
+			)
 		}
 		allRecords = append(allRecords, result.Records...)
 		if !paginateAll || len(result.Records) == 0 {

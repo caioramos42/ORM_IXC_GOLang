@@ -4,15 +4,16 @@ import (
 	"fmt"
 	"orm_ixc_go/enums"
 	"orm_ixc_go/model/searchUtils"
+	inner "orm_ixc_go/model/searchUtils/searchInterfaces"
 )
 
-func OR(firstSearch *searchUtils.SearchModel, lastSearches ...*searchUtils.SearchModel) (*searchUtils.SearchModel) {
+func OR(firstSearch *searchUtils.SearchModel, lastSearches ...*searchUtils.SearchModel) *searchUtils.SearchModel {
 	if firstSearch == nil {
 		return nil
 	}
 
 	combined := *firstSearch
-	combined.GridParams = append([]searchUtils.GridParam(nil), firstSearch.GridParams...)
+	combined.GridParams = append([]inner.GridParams(nil), firstSearch.GridParams...)
 
 	for i, condition := range lastSearches {
 		if condition == nil {

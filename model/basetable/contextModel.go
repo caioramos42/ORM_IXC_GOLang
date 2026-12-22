@@ -62,6 +62,19 @@ func (c *Context[T]) SelectByFilter(search *searchUtils.SearchModel) ([]T, error
 	return results, nil
 }
 
+func (c *Context[T]) SelectRawByFilter(search *searchUtils.SearchModel) ([]json.RawMessage, error) {
+	if c == nil {
+		return nil, fmt.Errorf("select context cannot be nil")
+	}
+	if c.manager == nil {
+		return nil, fmt.Errorf("select manager is not configured")
+	}
+	if search == nil {
+		return nil, fmt.Errorf("search model cannot be nil")
+	}
+	return c.manager.Select(search)
+}
+
 func unmarshalIXCRecord(data []byte, target any) error {
 	if err := json.Unmarshal(data, target); err == nil {
 		return nil

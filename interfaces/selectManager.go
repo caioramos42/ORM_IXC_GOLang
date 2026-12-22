@@ -2,7 +2,6 @@ package interfaces
 
 import (
 	"encoding/json"
-
 	"orm_ixc_go/model/searchUtils"
 )
 

@@ -15,10 +15,8 @@ func TestANDSerializesAdditionalConditionsInGridParamString(t *testing.T) {
 		"cliente.ativo", []interface{}{"S"}, enums.EQUALS, nil, "", 10, 1, enums.ASC, nil,
 	)
 
-	combined, err := AND(first, second)
-	if err != nil {
-		t.Fatalf("AND() error = %v", err)
-	}
+	combined := AND(first, second)
+
 	if len(first.GridParams) != 0 {
 		t.Fatal("AND() modified the first search condition")
 	}
@@ -49,18 +47,5 @@ func TestANDSerializesAdditionalConditionsInGridParamString(t *testing.T) {
 	}
 	if got, want := gridParams[0]["C"], "AND"; got != want {
 		t.Errorf("grid_param C = %v; want %q", got, want)
-	}
-}
-
-func TestANDRejectsNilConditions(t *testing.T) {
-	if _, err := AND(nil); err == nil {
-		t.Error("AND(nil) should return an error")
-	}
-
-	first := searchUtils.NewSearchModel(
-		"cliente.id", []interface{}{"10"}, enums.EQUALS, nil, "", 10, 1, enums.ASC, nil,
-	)
-	if _, err := AND(first, nil); err == nil {
-		t.Error("AND with a nil condition should return an error")
 	}
 }

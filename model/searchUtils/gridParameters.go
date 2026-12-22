@@ -17,7 +17,7 @@ type GridParam struct {
 	secondParameter *string
 }
 
-func (g *GridParam) ToJson() ([]byte, error) {
+func (g GridParam) ToJson() ([]byte, error) {
 	type GridParamJSON struct {
 		SearchField     string           `json:"TB"`
 		Oper            enums.Opers      `json:"OP"`
@@ -38,8 +38,8 @@ func (g GridParam) MarshalJSON() ([]byte, error) {
 	return g.ToJson()
 }
 
-func (g *GridParam) ToString() string {
-	gridMap := decorators.ToMap(g)
+func (g GridParam) ToString() string {
+	gridMap := decorators.ToMap(&g)
 	b := new(bytes.Buffer)
 	aux := map[string]interface{}{}
 	for k, v := range gridMap {

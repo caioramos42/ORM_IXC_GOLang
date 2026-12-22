@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"orm_ixc_go/enums"
+	inner "orm_ixc_go/model/searchUtils/searchInterfaces"
 	"orm_ixc_go/utils"
 	"reflect"
 	"strconv"
@@ -26,8 +27,11 @@ type SearchModel struct {
 	SecondParameter *string
 	Table           string
 	Alias           string
-	GridParams      []GridParam
+	GridParams      []inner.GridParams
+	Inners          []inner.Clause
 }
+
+var _ inner.ISearchModel = (*SearchModel)(nil)
 
 func (s *SearchModel) GetTable() string {
 	if s == nil {
@@ -39,8 +43,7 @@ func (s *SearchModel) GetTable() string {
 	return s.ContextModel.GetTable()
 }
 
-// TODO complete de append grid params
-func (s *SearchModel) AppendGridParams(gp ...GridParam) {
+func (s *SearchModel) AppendGridParams(gp ...inner.GridParams) {
 	s.GridParams = append(s.GridParams, gp...)
 }
 
@@ -75,9 +78,16 @@ func (s *SearchModel) ToJson() ([]byte, error) {
 		Sortorder: string(enums.Order(s.SortOrder)),
 		GridParam: gridParams,
 	}
-
-	//TODO complete the gridparamenters formated
 	return json.Marshal(dumped)
+}
+
+func (s *SearchModel) Inner(ctx inner.Context, on inner.Clause, where inner.ISearchModel) {
+	if s == nil || on == nil {
+		return
+	}
+	on.SetContext(ctx)
+	on.SetQuery(where)
+	s.Inners = append(s.Inners, on)
 }
 
 type invalidType struct{}

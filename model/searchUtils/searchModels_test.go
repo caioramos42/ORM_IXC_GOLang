@@ -3,11 +3,25 @@ package searchUtils
 import (
 	"encoding/json"
 	"orm_ixc_go/enums"
+	"orm_ixc_go/model/searchUtils/searchInterfaces"
 	"testing"
 )
 
 type testContextModel struct {
 	table string
+}
+
+type testInnerField[T any] struct {
+	name  string
+	value T
+}
+
+func (f testInnerField[T]) FieldName() string {
+	return f.name
+}
+
+func (f testInnerField[T]) Get() T {
+	return f.value
 }
 
 func (c *testContextModel) GetTable() string {
@@ -126,5 +140,27 @@ func TestSearchModelAppendAndToJson(t *testing.T) {
 	}
 	if got, want := decodedGridParams[0]["TB"], "cliente.ativo"; got != want {
 		t.Errorf("grid_param TB = %v; want %q", got, want)
+	}
+}
+
+func TestSearchModelAcceptsTypedInnerClause(t *testing.T) {
+	search := NewSearchModel(
+		"cliente.id",
+		[]interface{}{1},
+		enums.EQUALS,
+		nil,
+		"",
+		25,
+		1,
+		enums.ASC,
+		nil,
+	)
+	on := inner.NewInner[int, int](
+		testInnerField[int]{name: "id"},
+		testInnerField[int]{name: "cliente_id"},
+	)
+	search.Inner(&testContextModel{table: "cliente"}, on, search)
+	if got, want := len(search.Inners), 1; got != want {
+		t.Fatalf("Inner clauses = %d; want %d", got, want)
 	}
 }
