@@ -6,7 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"log"
+	//"log"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -78,14 +78,14 @@ func (m *Manager) Select(search *searchUtils.SearchModel) ([]json.RawMessage, er
 		}
 		request.Header.Set("ixcsoft", string(enums.LIST.Action))
 
-		log.Printf(
-			"IXC request: method=%s url=%s ixcsoft=%q content-type=%q body=%s",
-			request.Method,
-			request.URL.String(),
-			request.Header.Get("ixcsoft"),
-			request.Header.Get("Content-Type"),
-			body,
-		)
+		// log.Printf(
+		// 	"IXC request: method=%s url=%s ixcsoft=%q content-type=%q body=%s",
+		// 	request.Method,
+		// 	request.URL.String(),
+		// 	request.Header.Get("ixcsoft"),
+		// 	request.Header.Get("Content-Type"),
+		// 	body,
+		// )
 
 		client := m.client
 		if client == nil {
