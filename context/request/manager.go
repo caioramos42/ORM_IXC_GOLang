@@ -26,6 +26,8 @@ type Manager struct {
 	client  *http.Client
 }
 
+var _ interfaces.IRecordManager = (*Manager)(nil)
+
 type listResponse struct {
 	Total   json.RawMessage   `json:"total"`
 	Records []json.RawMessage `json:"registros"`
@@ -159,6 +161,61 @@ func parseTotal(raw json.RawMessage) (int, bool, error) {
 		}
 	}
 	return 0, false, fmt.Errorf("IXC search response has an invalid total value")
+}
+
+func (m *Manager) InsertRecord(table string, body []byte) error {
+	return m.mutate(http.MethodPost, "incluir", table, "", body)
+}
+
+func (m *Manager) UpdateRecord(table string, id string, body []byte) error {
+	return m.mutate(http.MethodPut, "alterar", table, id, body)
+}
+
+func (m *Manager) DeleteRecord(table string, id string) error {
+	return m.mutate(http.MethodDelete, "excluir", table, id, nil)
+}
+
+func (m *Manager) mutate(method, action, table, id string, body []byte) error {
+	if m == nil {
+		return fmt.Errorf("manager cannot be nil")
+	}
+	table = strings.TrimSpace(table)
+	if table == "" {
+		return fmt.Errorf("table cannot be empty")
+	}
+	if (method == http.MethodPut || method == http.MethodDelete) && strings.TrimSpace(id) == "" {
+		return fmt.Errorf("record id cannot be empty")
+	}
+	endpoint := strings.TrimRight(m.baseURL, "/") + "/" + url.PathEscape(table)
+	if id != "" {
+		endpoint += "/" + url.PathEscape(id)
+	}
+	req, err := http.NewRequest(method, endpoint, bytes.NewReader(body))
+	if err != nil {
+		return fmt.Errorf("create IXC mutation request: %w", err)
+	}
+	req.Header = m.header.Clone()
+	if req.Header == nil {
+		req.Header = make(http.Header)
+	}
+	req.Header.Set("ixcsoft", action)
+	client := m.client
+	if client == nil {
+		client = http.DefaultClient
+	}
+	response, err := client.Do(req)
+	if err != nil {
+		return fmt.Errorf("send IXC %s request: %w", strings.ToLower(method), err)
+	}
+	defer response.Body.Close()
+	responseBody, err := io.ReadAll(response.Body)
+	if err != nil {
+		return fmt.Errorf("read IXC mutation response: %w", err)
+	}
+	if response.StatusCode < http.StatusOK || response.StatusCode >= http.StatusMultipleChoices {
+		return fmt.Errorf("IXC %s returned HTTP %d: %s", strings.ToLower(method), response.StatusCode, strings.TrimSpace(string(responseBody)))
+	}
+	return nil
 }
 
 func (m *Manager) InsertTable(model interfaces.ITableModel) {

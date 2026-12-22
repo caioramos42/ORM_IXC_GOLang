@@ -239,6 +239,13 @@ func (c *Context[T]) GetTable() string {
 	return c.table
 }
 
+func (c *Context[T]) GetSelectManager() interfaces.ISelectManager {
+	if c == nil {
+		return nil
+	}
+	return c.manager
+}
+
 func (c *Context[T]) ToJson() ([]byte, error) {
 	return json.Marshal(c.model)
 }

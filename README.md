@@ -88,13 +88,41 @@ func main() {
 
 | Construtor | Tabela IXC | Modelo |
 | --- | --- | --- |
-| `NewRadUsuariosContext` | `radusuarios` | `RadUsuariosModel` |
+| `NewAReceberContext` | `fn_areceber` | `ContasAReceberModel` |
+| `NewAtendimentoContext` | `su_ticket` | `AtendimentoModel` |
+| `NewAssuntoContext` | `su_oss_assunto` | `Assunto` |
+| `NewCaixaDeAtendimentoContext` | `rad_caixa_ftth` | `CaixaDeAtendimentoModel` |
+| `NewCarteiraDeCobrancaContext` | `fn_carteira_cobranca` | `CarteiraDeCobrancaModel` |
+| `NewCidadeContext` | `cidade` | `CidadeModel` |
+| `NewClasseFinanceiraAnaliticaContext` | `planejamento_analitico_finan` | `ClasseFinanceiraAnaliticaModel` |
 | `NewClienteContext` | `cliente` | `ClienteModel` |
 | `NewClienteFibraContext` | `radpop_radio_cliente_fibra` | `ClienteFibraModel` |
+| `NewColaboradoresContext` | `funcionarios` | `ColaboradoresModel` |
+| `NewContaContabilSinteticaContext` | `planejamento_analitico` | `ContaContabilSinteticaModel` |
+| `NewContratoDoClienteContext` | `cliente_contrato` | `ContratoDoClienteModel` |
+| `NewGrupoDeUsuariosContext` | `usuarios_grupo` | `GrupoDeUsuariosModel` |
 | `NewMotivoDeInclusaoContext` | `cliente_contrato_motivo_inclusao` | `MotivoDeInclusao` |
-| `NewAssuntoContext` | `su_oss_assunto` | `Assunto` |
+| `NewMovimentoDeProdutosContext` | `movimento_produtos` | `MovimentoDeProdutosModel` |
+| `NewPatrimonioContext` | `patrimonio` | `PatrimonioModel` |
+| `NewPlanoDeVendaContext` | `vd_contratos` | `PlanoDeVendaModel` |
+| `NewPlanosPorContratoContext` | `vd_contratos_produtos` | `PlanosPorContratoModel` |
+| `NewProdutosContext` | `produtos` | `ProdutosModel` |
+| `NewRadacctContext` | `radacct` | `RadacctModel` |
+| `NewRadUsuariosContext` | `radusuarios` | `RadUsuariosModel` |
+| `NewRastreadoresDeVeiculosContext` | `veiculos_tracker` | `RastreadoresDeVeiculosModel` |
+| `NewServiceOrderContext` | `su_oss_chamado` | `ServiceOrderModel` |
+| `NewSetorContext` | `empresa_setor` | `SetorModel` |
+| `NewTipoDeCobrancaDoContratoContext` | `cliente_contrato_tipo` | `TipoDeCobrancaDoContratoModel` |
+| `NewTipoDocumentoContext` | `tipo_documento` | `TipoDocumentoModel` |
+| `NewTransmissorContext` | `radpop_radio` | `TransmissorModel` |
+| `NewUsuariosContext` | `usuarios` | `UsuariosModel` |
+| `NewUsuariosSVAContext` | `sva_usuarios` | `UsuariosSVAModel` |
+| `NewUsuarioTVContext` | `tv_usuarios` | `UsuarioTVModel` |
+| `NewVeiculosContext` | `veiculos` | `VeiculosModel` |
+| `NewVendedorContext` | `vendedor` | `VendedorModel` |
+| `NewViewVdContratosProdutosGenContext` | `view_vd_contratos_produtos_gen` | `ViewVdContratosProdutosGenModel` |
 
-Os modelos `radusuarios` e `cliente` incluem os campos usados nos exemplos de `Inner`. Nos modelos de `radusuarios`, campos numéricos opcionais são ponteiros; confira se o ponteiro é `nil` antes de desreferenciá-lo.
+Os modelos e campos foram espelhados das anotações `Mapped[...]` dos contextos existentes no projeto Python. Valores de enumeração do IXC são representados como strings; campos `Optional[...]` são ponteiros quando o tipo permite ausência. Nos modelos com ponteiros, confira se o valor é `nil` antes de desreferenciá-lo.
 
 ## Operadores de campo
 

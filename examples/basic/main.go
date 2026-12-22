@@ -2,12 +2,12 @@ package main
 
 import (
 	"fmt"
+	"github.com/caioramos42/ORM_IXC_GOLang/context/contextModels"
+	"github.com/caioramos42/ORM_IXC_GOLang/context/request"
+	crud "github.com/caioramos42/ORM_IXC_GOLang/statmants/CRUD"
+	"github.com/caioramos42/ORM_IXC_GOLang/statmants/mappers"
+	"github.com/caioramos42/ORM_IXC_GOLang/utils"
 	"log"
-	"orm_ixc_go/context/contextModels"
-	"orm_ixc_go/context/request"
-	crud "orm_ixc_go/statmants/CRUD"
-	"orm_ixc_go/statmants/mappers"
-	"orm_ixc_go/utils"
 	"os"
 	"path/filepath"
 )
@@ -35,27 +35,20 @@ func main() {
 	}
 
 	results3, err := crud.Select((rctx)).
-	Where(rctx.IdGrupo.Equals(454)).
-	Inner(
-		clienteCtx,
-		mappers.NewInner(rctx.IdCliente, clienteCtx.Id),
-		clienteCtx.Razao.Like("%"),
-	).
-	Inner(
-		clienteCtx,
-		mappers.NewInner(rctx.IdCliente, clienteCtx.Id),
-		clienteCtx.Razao.Like("%"),
-	).
-	Limit(2000).
-	Execute()
+		Where(rctx.IdGrupo.Equals(454)).
+		Inner(
+			clienteCtx,
+			mappers.NewInner(rctx.IdCliente, clienteCtx.Id),
+			clienteCtx.Razao.Like("%"),
+		).
+		Limit(2000).
+		Execute()
 
 	if err := exportResults("rad_usuarios", results3); err != nil {
 		log.Fatal(err)
 	}
 
-
-
-		// ctx, err := contextmodels.NewMotivoDeInclusaoContext(manager)
+	// ctx, err := contextmodels.NewMotivoDeInclusaoContext(manager)
 	// if err != nil {
 	// 	log.Fatal(err)
 	// }
